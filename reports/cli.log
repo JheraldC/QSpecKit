@@ -1,0 +1,6 @@
+WARNING: failed to clean up stale arg0 temp dirs: Acceso denegado. (os error 5)
+WARNING: proceeding, even though we could not create PATH aliases: Acceso denegado. (os error 5) at path "C:\\Users\\Geral\\.codex\\tmp\\arg0\\codex-arg0O7ZfTJ"
+2026-12-14T00:16:55.921877Z  WARN codex_state::runtime: failed to open state db at HOME\.codex\state_5.sqlite: failed to open state DB at HOME\.codex\state_5.sqlite: error returned from database: (code: 14) unable to open database file
+2026-12-14T00:16:55.921967Z  WARN codex_rollout::state_db: failed to initialize state runtime: failed to initialize state runtime at HOME\.codex: failed to open state DB at HOME\.codex\state_5.sqlite: error returned from database: (code: 14) unable to open database file: error returned from database: (code: 14) unable to open database file: (code: 14) unable to open database file
+Reading additional input from stdin...
+Error: failed to initialize in-process app-server client: Acceso denegado. (os error 5)
