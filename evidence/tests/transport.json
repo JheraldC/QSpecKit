@@ -1,0 +1,45 @@
+{
+  "frames": [
+    {
+      "action": "spec",
+      "packet": "d28ca4e730ca8a0e3abee7f9b118be16c4e3984f77dff7bc3f885ce6c9d730d4",
+      "phase": "P1",
+      "seq": 1
+    },
+    {
+      "action": "plan",
+      "packet": "fd432d20e6b9f14f9a30d84f81792810efb983419e34fedbf6bd2c004ef05cd6",
+      "phase": "P2",
+      "seq": 2
+    },
+    {
+      "action": "submit",
+      "packet": "1ae1e3de42ac55f404c671e335e61c6b08d334d8deac1a76521d3bf0081a4239",
+      "phase": "P3",
+      "seq": 3
+    },
+    {
+      "action": "diagnose",
+      "packet": "54de67fd1d8139cdc35fcbc65ecbae1a52145e5052fdab1443f889904064cf4a",
+      "phase": "P4",
+      "seq": 4
+    },
+    {
+      "action": "plan",
+      "packet": "464b8416471677a1188de9fbb8a0c777e640f415c89f045df8bada4ac4268740",
+      "phase": "P2",
+      "seq": 5
+    },
+    {
+      "action": "submit",
+      "packet": "06d5c4cf5ad7c938bef12c1a065766fde29ee7b822541dbb81153eda9a6cbeae",
+      "phase": "P3",
+      "seq": 6
+    }
+  ],
+  "independent_agent": false,
+  "key": "05d0f83c9eb7d32c42f960ba92390b63a4172084fe9b9b3c508c1eb0196d141b",
+  "mode": "TRANSPORT_TEST",
+  "run": "7430ead09f85910ad5b484a0c64b3691",
+  "status": "PASS"
+}

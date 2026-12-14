@@ -1,0 +1,411 @@
+{
+  "A_ok": [
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "PASS",
+      "phase": "PASS",
+      "skill": null
+    }
+  ],
+  "A_repair": [
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 2,
+      "deliverable": false,
+      "event": "REPAIR",
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 2,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 2,
+      "deliverable": true,
+      "event": "PASS",
+      "phase": "PASS",
+      "skill": null
+    }
+  ],
+  "C_ok": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "SPEC_OK",
+      "phase": "P2",
+      "skill": "quantum-plan"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "PLAN_OK",
+      "phase": "P3",
+      "skill": "quantum-synthesize"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": "quantum-converge"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "PASS",
+      "phase": "PASS",
+      "skill": null
+    }
+  ],
+  "C_repair": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "SPEC_OK",
+      "phase": "P2",
+      "skill": "quantum-plan"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "PLAN_OK",
+      "phase": "P3",
+      "skill": "quantum-synthesize"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": "quantum-converge"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": false,
+      "event": "REPAIR",
+      "phase": "P2",
+      "skill": "quantum-plan"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": false,
+      "event": "PLAN_OK",
+      "phase": "P3",
+      "skill": "quantum-synthesize"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": "quantum-converge"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": true,
+      "event": "PASS",
+      "phase": "PASS",
+      "skill": null
+    }
+  ],
+  "access": [
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "BLOCKED",
+      "phase": "BLOCKED",
+      "skill": null
+    }
+  ],
+  "closed": {
+    "rejected": "terminal"
+  },
+  "compile_timeout": [
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "SEALED",
+      "phase": "TIMEOUT",
+      "skill": null
+    }
+  ],
+  "contradiction": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "CONFLICT",
+      "phase": "CONFLICT",
+      "skill": null
+    }
+  ],
+  "early": {
+    "rejected": "invalid transition"
+  },
+  "empty_pass": {
+    "rejected": "no sealed artifact"
+  },
+  "fake_accept": {
+    "rejected": "untrusted"
+  },
+  "global_timeout": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "SPEC_OK",
+      "phase": "TIMEOUT",
+      "skill": null
+    }
+  ],
+  "infeasible": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "SPEC_OK",
+      "phase": "P2",
+      "skill": "quantum-plan"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "INFEASIBLE",
+      "phase": "INFEASIBLE",
+      "skill": null
+    }
+  ],
+  "limit": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "SPEC_OK",
+      "phase": "P2",
+      "skill": "quantum-plan"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "PLAN_OK",
+      "phase": "P3",
+      "skill": "quantum-synthesize"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": "quantum-converge"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": false,
+      "event": "REPAIR",
+      "phase": "P2",
+      "skill": "quantum-plan"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": false,
+      "event": "PLAN_OK",
+      "phase": "P3",
+      "skill": "quantum-synthesize"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": "quantum-converge"
+    },
+    {
+      "arm": "C",
+      "attempt": 2,
+      "deliverable": true,
+      "event": "REPAIR",
+      "phase": "FAIL",
+      "skill": null
+    }
+  ],
+  "no_sample": [
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "SEALED",
+      "phase": "P4",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": true,
+      "event": "NO_FEASIBLE_SAMPLE",
+      "phase": "NO_FEASIBLE_SAMPLE",
+      "skill": null
+    }
+  ],
+  "pool_empty": [
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P3",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "NO_CANDIDATE",
+      "phase": "P4",
+      "skill": null
+    },
+    {
+      "arm": "A",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "FAIL",
+      "phase": "FAIL",
+      "skill": null
+    }
+  ],
+  "question": [
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "phase": "P1",
+      "skill": "quantum-specify"
+    },
+    {
+      "arm": "C",
+      "attempt": 1,
+      "deliverable": false,
+      "event": "AMBIGUOUS",
+      "phase": "AMBIGUOUS",
+      "skill": null
+    }
+  ]
+}

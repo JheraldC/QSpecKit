@@ -1,0 +1,80 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "diagnose",
+      "title": "Action",
+      "type": "string"
+    },
+    "bug_type": {
+      "enum": [
+        "semantic_deviation",
+        "structural_error",
+        "other",
+        "gate_overuse_misuse",
+        "deprecated_syntax"
+      ],
+      "title": "Bug Type",
+      "type": "string"
+    },
+    "cause": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Cause",
+      "type": "string"
+    },
+    "change": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Change",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "location": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Location",
+      "type": "string"
+    },
+    "regression": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Regression",
+      "type": "string"
+    },
+    "rule": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Rule",
+      "type": "string"
+    },
+    "symptom": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Symptom",
+      "type": "string"
+    }
+  },
+  "required": [
+    "action",
+    "bug_type",
+    "rule",
+    "location",
+    "symptom",
+    "evidence",
+    "cause",
+    "change",
+    "regression"
+  ],
+  "title": "Find",
+  "type": "object"
+}
