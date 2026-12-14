@@ -17,7 +17,11 @@ class Profile(unittest.TestCase):
             if '--version' in args:out=b'codex-cli 0.174.0'
             if 'features' in args:out=b'apps stable false\nplugins stable false\nshell_tool stable true'
             if 'sandbox' in args:
-                return subprocess.run(args[args.index('--')+1:],cwd=cwd,capture_output=True)
+                cmd=args[args.index('--')+1:]
+                cmd[-1]=("$ExecutionContext.SessionState.LanguageMode='ConstrainedLanguage'; "
+                         "if ($ExecutionContext.SessionState.LanguageMode -ne 'ConstrainedLanguage'){exit 2}; "
+                         +cmd[-1])
+                return subprocess.run(cmd,cwd=cwd,capture_output=True)
             return subprocess.CompletedProcess(args,0,out,b'')
         import tempfile
         with tempfile.TemporaryDirectory() as tmp,patch.object(c,'original',fake):
@@ -27,8 +31,8 @@ class Profile(unittest.TestCase):
                 for f in ('request.md','data.json','profile.yaml','submit.schema.json'):(d/f).touch()
                 if arm=='C':
                     (d/'CONSTITUTION.md').touch()
-                    for i in range(4):
-                        p=d/'.agents'/str(i)
+                    for i in ('specify','plan','synthesize','converge'):
+                        p=d/'.agents'/'skills'/('quantum-'+i)
                         p.mkdir(parents=True)
                         (p/'SKILL.md').touch()
                 c.check_cli('fixture',d)

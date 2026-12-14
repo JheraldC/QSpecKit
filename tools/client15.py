@@ -32,15 +32,13 @@ def check_cli(cx,folder):
     # Probe only public documents. No model or evaluator invocation.
     files=['request.md','data.json','profile.yaml','submit.schema.json']
     if folder.name.endswith('-C'):
-        files+=['CONSTITUTION.md']+[str(p.relative_to(folder)) for p in (folder/'.agents').rglob('SKILL.md')]
-        if len(files)!=9:raise SystemExit('Expected four skills')
+        files+=['CONSTITUTION.md']+['.agents/skills/quantum-'+skill+'/SKILL.md'
+            for skill in ('specify','plan','synthesize','converge')]
+        if len(list((folder/'.agents').rglob('SKILL.md')))!=4:raise SystemExit('Expected four skills')
     if any(not (folder/p).is_file() for p in files):raise SystemExit('Missing public input')
-    code="$ErrorActionPreference='Stop'; foreach($p in $args){[void][IO.File]::ReadAllBytes((Join-Path $PWD $p))}; 'READ_OK'"
-    # Fixed PowerShell literal list, never interpolate mailbox filenames into code.
-    import base64
-    import json
-    names=base64.b64encode(json.dumps(files).encode()).decode()
-    code=code.replace('$args',"([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+names+"')) | ConvertFrom-Json)")
+    # Only fixed, developer-defined names. ConstrainedLanguage supports native cmdlets.
+    code=("$ErrorActionPreference='Stop'; $null=Get-Content -Raw -Encoding UTF8 -LiteralPath "
+          +','.join("'"+name+"'" for name in files)+"; 'READ_OK'")
     out=run(FLAGS+['sandbox','--','powershell.exe','-NoProfile','-NonInteractive','-Command',code])
     if 'READ_OK' not in out.splitlines():raise SystemExit('Sandbox read not verified')
     print('READ_OK',len(files))
