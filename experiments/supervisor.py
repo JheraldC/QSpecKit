@@ -11,7 +11,12 @@ from cases import *
 from controller import start,step,SKILLS
 from guard import Vault,inspect_run
 from guidance import diagnostic_prompt
-from judge import oracle,audit
+def allowed_formative(a):
+    return a.case['case_id']=='D2' or (
+        a.mode in ('CLI_FORMATIVE','CLI_D10_FAULT') and
+        a.case['case_id']=='D10' and not a.approved and a.arm in ('A','C')
+        and a.engine=='qiskit' and a.bq==0 and a.host=='codex')
+
 from pydantic import ValidationError
 
 def parse_packet(raw):
@@ -23,6 +28,8 @@ def parse_packet(raw):
 
 class Supervisor:
     def __init__(self,a):
+        from judge import oracle,audit
+        self.oracle,self.audit=oracle,audit
         self.a=a
         self.box=a.folder.resolve()/'candidate'
         self.log=a.folder.resolve()/'sealed'
@@ -34,7 +41,7 @@ class Supervisor:
         self.trusted={}
         self.messages=[]
         self.c=a.case
-        check(self.c['case_id']=='D2' or a.approved,'not frozen')
+        check(allowed_formative(a) or a.approved,'not frozen')
         self.profile=settings(a.engine,a.bq)
         self.tag=a.mode
         self.last=None
@@ -61,7 +68,7 @@ class Supervisor:
             self.trusted[p.relative_to(BASE).as_posix()]=self.v.lock(p,p.name=='judge.py')
         self.record('case.json',self.c)
         self.record('criteria.json',self.profile)
-        self.record('reference.json',oracle(self.c))
+        self.record('reference.json',self.oracle(self.c))
         self.record('runtime.json',dict(python=sys.version,packages={n:version(n) for n in
              ['qiskit','qiskit-aer','numpy','cryptography','pydantic','classiq']+(['qrisp'] if self.a.engine=='qrisp' else [])+(['bqskit'] if self.a.bq else [])},
              usage=None,host=self.a.host,arm=self.a.arm,kind=self.tag,summative=self.a.approved,model=self.a.model,api_calls=0))
@@ -155,7 +162,7 @@ class Supervisor:
         self.files[result.relative_to(self.log).as_posix()]=self.v.lock(result,True)
         self.v.handles[result].seek(0)
         sample=json.loads(self.v.handles[result].read())
-        v=audit(d,seal,sample,self.c)
+        v=self.audit(d,seal,sample,self.c)
         self.last=f'try{attempt}/verdict.json'
         self.record(self.last,v)
         self.tests['try'+str(attempt)]=self.v.probe({'verdict':(self.log/self.last,'r+b'),
@@ -174,6 +181,8 @@ class Supervisor:
             self.prev=source
             self.origin=route(failed)
             self.feedback=dict(failed=failed,meaning={'V2':'costes del modelo','V3':'estado ideal','V4':'recursos','V5':'contrato del consumidor'},source=hashobj(source))
+            if self.tag=='CLI_D10_FAULT':
+                self.feedback['evaluated_source']=source
             if self.a.arm=='C':
                 diag=self.ask('diagnose',self.feedback)
                 if not diag:return
