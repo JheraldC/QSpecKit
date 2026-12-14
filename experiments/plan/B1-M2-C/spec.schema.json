@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "counterexample": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Counterexample",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "hard",
+            "objective",
+            "metric"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "predicate": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "test": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Test",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "predicate",
+        "unit",
+        "kind",
+        "test",
+        "counterexample"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "spec",
+      "title": "Action",
+      "type": "string"
+    },
+    "assumptions": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "open_questions": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "order": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Order",
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "required": [
+    "action",
+    "rules",
+    "assumptions",
+    "open_questions",
+    "order"
+  ],
+  "title": "Spec",
+  "type": "object"
+}
