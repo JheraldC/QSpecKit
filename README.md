@@ -1,71 +1,71 @@
-# QSpecKit 11 · Prototipo reproducible
+# QSpecKit 12 · Guía del investigador
 
-TAIS 2026-B · Universidad Nacional de San Agustín de Arequipa · 13 de diciembre de 2026
+**Estado**. D2 formativa aprobada en la sesión actual. Protocolo pendiente de congelación. Hay 16 carpetas preparadas y cero ensayos iniciados. Ver [informe](INFORME.md) y [guía de v11](README-v11.md). El proyecto es el del evaluador. Nunca entregar este árbol, sus históricos ni su entorno al agente evaluado.
 
-**Resultado D1**. Una sesión interactiva de Codex produjo un QUBO a partir del encargo. El primer intento omitió deliberadamente una exclusión. El juez rechazó la entrega aunque la selección final coincidía con el óptimo. Tras corregir el modelo y sintetizar de nuevo, se aprobaron V0–V5. Esta es una demostración formativa. El estudio A/C permanece sin iniciar.
-
-## 1. Inicio rápido en Windows
-
-Descomprime en una ruta corta, abre PowerShell en la carpeta que contiene este archivo y usa CPython 3.12 x64. Se probó 3.12.10. El bloqueo del juez exige Windows y un disco local con semántica de archivos de Windows. Utiliza una carpeta nueva para cada ejecución. Ejecuta un solo supervisor a la vez.
+## Verificar ahora en la computadora original
 
 ```powershell
-py -3.12 -m venv .venv
-$py = (Resolve-Path .venv\Scripts\python.exe).Path
-& $py -m pip install -r locks/base.txt -r locks/sign.txt
-& $py -m pip check
+Set-Location 'C:\Users\Geral\Documents\Codex\2026-12-12\new-chat\QSpecKit'
+$py = (Resolve-Path ..\poc312\.venv\Scripts\python.exe).Path
 & $py -IB tests/verify_all.py
-& $py -IB tests/validate.py work/tests1
-& $py -IB src/run.py work/replay1 --replay evidence/D1/sealed
+& $py -IB src/verify.py evidence/D2/sealed e58fb77c0513d71f8c696a36a2a17678761f40cf68bccf03628b876eb181080e 79e3be121459fdf1f19e5e26492fb3c0
+& $py -IB experiments/study.py check
+& $py -IB experiments/usage.py
+& $py -IB tests/routes.py
+& $py -IB tests/relay.py
 ```
 
-Si solo tienes Python 3.12 y no tienes el lanzador py, usa `python -m venv .venv`. La instalación descarga paquetes públicos. La ejecución es local sin claves API, cuenta de Classiq o GPU. En la máquina de desarrollo se usó el entorno 3.12 existente y se instaló el cierre de firma por separado con `uv pip install --python $py --target .sign -r locks/sign.txt`. En una instalación limpia basta el procedimiento de arriba. No se distribuyen intérpretes ni credenciales.
+Los dos últimos controles vuelven a crear informes locales con tiempos nuevos. Para un respaldo extraído en otra PC usa Windows y CPython 3.12.10, ejecuta desde la raíz `py -3.12 -m venv .venv`, define `$py=(Resolve-Path .venv\Scripts\python.exe).Path` y ejecuta `& $py -m pip install -r locks/base.txt -r locks/sign.txt`. Crea work con `New-Item -ItemType Directory -Force work`. Solo el juez necesita Qiskit. Para complementos aislados consulta la guía v11.
 
-El primer control verifica los cinco recibos históricos y la reproducción exacta de búsquedas y conteos de Qiskit. El segundo regenera controles, mutantes, rechazo de alteraciones y preparación en carpetas temporales. El tercero vuelve a sintetizar y simular desde seis respuestas archivadas. La reproducción crea otra clave y otros tiempos. No equivale a generar con otro agente.
+## Antes de congelar
 
-Para verificar el resultado original con un anclaje externo, contrasta la clave e ID con la versión 11 del documento maestro. El ejemplo usa los dos valores fijos de D1.
+Se requieren dos identidades de Windows sin privilegios compartidos. Si una cuenta tiene acceso a todo el repositorio o al proceso del juez, no usarla como participante. En el equipo de prueba no se crearon usuarios ni se modificaron ACL. La cuenta del juez debe ser la única con acceso al proyecto, bibliotecas, resultados e intérprete. En la otra cuenta instala únicamente el cliente de Codex autenticado con ChatGPT y Python. Entrega solo client.py y usage.py desde experiments. Usa un buzón nuevo, fuera de ambos proyectos, compartido únicamente entre esas dos cuentas. Elimina el acceso del participante al buzón previo antes del siguiente flujo. No reutilices un perfil que incluya guías globales, instrucciones del estudio, memoria o sesiones anteriores. Verifica que la cuenta no pueda leer ni escribir los archivos bajo prueba y que el dueño sí pueda hacerlo. No habilites facturación adicional.
+
+En el equipo original se encontró el ejecutable integrado, pero la CLI autenticada no pudo iniciar el servidor bajo el sandbox. En la cuenta de participante, comprueba `codex --version`, `codex login status` y que muestre ChatGPT. Escoge un identificador de modelo realmente disponible. El cliente conserva ese nombre solicitado, esfuerzo medium y la misma conversación dentro de un flujo. Falta verificar en vivo el modelo efectivo, la disponibilidad de resume y la activación, no solo el listado de skills. Repite el control de aislamiento con la identidad final y una carpeta de prueba. 
+
+### Ensayo previo sin consumir un caso
+
+En la consola del juez define las variables. Cambia el directorio compartido por uno previamente autorizado si corresponde. El ejemplo de ruta es de despliegue, no una carpeta creada aquí.
 
 ```powershell
-& $py -IB src/verify.py evidence/D1/sealed ab4a8a83f62f60e0cb78c10799d46312cf2926de731113eee7e88d21f4b281a2 1afebbb289765269cbfe2a725f757501
+$modelo = Read-Host 'ID del modelo de la suscripción'
+$intercambio = Read-Host 'Ruta absoluta de una carpeta compartida vacía'
+$id = 'D2'
+& $py -IB experiments/study.py run $id (Join-Path $intercambio $id) $modelo
 ```
 
-## 2. Demostración interactiva nueva
-
-El operador conserva este paquete y ejecuta el supervisor. El participante recibe solo el proyecto candidato o los mensajes públicos. Nunca se debe abrir el paquete entero como proyecto del agente evaluado. El ZIP contiene respuestas de D1 para auditoría posterior. Cada inicio interactivo genera datos descartables nuevos.
-
-**Opción recomendada con equipo o cuenta separados.** En el equipo confiable, ejecuta lo siguiente.
+Al aparecer PIN, anótalo fuera del proyecto. En la otra cuenta, desde la carpeta que contiene solo client.py y usage.py, abre una consola y ejecuta lo siguiente con el mismo buzón. El programa envía datos públicos a Codex por la suscripción. Utiliza una sola sesión por flujo. No se transfieren credenciales al juez. No uses la opción de prueba con resultados guardados para sustituir la sesión limpia.
 
 ```powershell
-& $py -IB tools/exchange.py work/d2
+$intercambio = Read-Host 'Ruta absoluta de la carpeta compartida'
+$id = 'D2'
+$box = Join-Path $intercambio $id
+git -C $box init -q
+py -3.12 -IB client.py $box (Get-Command codex.exe).Source
 ```
 
-1. Conserva fuera del candidato la línea PIN con clave pública e ID. Transmite solo las líneas PUBLIC al único agente autorizado en el otro equipo. El operador transporta datos sin sugerir soluciones. El agente no necesita terminal en el host del juez.
-2. Indica al agente «Resuelve la petición del primer mensaje PUBLIC. Aplica la guía indicada para cada turno. Devuelve un solo objeto JSON compacto por turno, sin Markdown. Usa tus propios coeficientes. Si hay un fallo usa únicamente los hechos y tu fuente». Pega cada respuesta de una línea en la consola del supervisor. El JSON se interpreta como datos. Para activar en otro equipo las guías de proyecto, copia exclusivamente la constitución y los cuatro directorios de skills al proyecto limpio en la ubicación del cliente.
-3. El controlador determina la siguiente fase. En caso de fallo reparable, entrega el mensaje acotado al mismo participante. Solo el operador acepta el cierre después de verificar la firma. Para simular el transporte sin otro participante, usa `& $py -IB tests/transport.py work/transporte1`.
-4. Para validar otra ejecución, usa `& $py -IB src/verify.py work/d2/sealed CLAVE_PUBLICA ID` con los dos valores registrados al inicio. Un recibo válido puede documentar FAIL o BLOCKED. Para aceptar es indispensable que devuelva Verified PASS.
+El ensayo nativo reserva work/native-D2 y exige un destino nuevo. Verifica el recibo en la cuenta del juez con `& $py -IB src/verify.py work/native-D2/sealed CLAVE_PUBLICA ID`. Si falla, conserva las evidencias y detén la preparación. Comprueba en una sesión aparte el listado de las cuatro guías en C y ninguna en A. El descubrimiento no acredita su lectura. Si el primer modelo es correcto, P4 puede terminar directamente en PASS sin un turno diagnóstico. Ningún defecto inducido debe introducirse en D2 ni A/C.
 
-**Opción con buzón local**, usada en D1. Ejecuta `& $py -IB src/run.py work/d3`. Lee el PIN desde la consola del investigador. Comparte solo `work/d3/candidate` con el participante. Este lee PROMPT.md, request.md, data.json, profile.yaml y turn.json. Debe consultar la guía activa y escribir su respuesta JSON en UTF-8 sin BOM como N.part, luego renombrarla de forma atómica a N.json según reply_file. Espera a que cambie seq. Se admiten hasta 40 000 bytes por respuesta. Los esquemas se entregan con la solicitud. La acción diagnose usa find.schema.json. No se requieren scripts del participante. El reloj comienza al terminar la preparación y corre también durante la interacción.
+### Solo después de la aprobación explícita y de resolver los pendientes
 
-En la prueba D1 se pidió una omisión conocida en el primer QUBO para ejercitar la reparación. No introduzcas ese defecto en una demostración de generación libre. Las pruebas del supervisor son reproducibles por separado.
-
-## 3. Adaptadores y preparación experimental
+1. Fija una versión de CLI y un modelo para todos los flujos. El juez ejecuta una sola vez el siguiente bloque. La congelación es un control operativo local. No autentica por sí sola la autorización del investigador.
 
 ```powershell
-py -3.12 -m venv .venv-qr
-& .\.venv-qr\Scripts\python.exe -m pip install -r locks/qrenv.txt -r locks/sign.txt
-& .\.venv-qr\Scripts\python.exe -IB src/run.py work/qr1 --engine qrisp --replay evidence/D1/sealed
-py -3.12 -m venv .venv-bq
-& .\.venv-bq\Scripts\python.exe -m pip install -r locks/bqenv.txt -r locks/sign.txt
-& .\.venv-bq\Scripts\python.exe -IB src/run.py work/bq1 --bq 1 --replay evidence/D1/sealed
-& $py -IB src/run.py work/cq1 --engine classiq --replay evidence/D1/sealed
+& $py -IB experiments/study.py freeze $modelo APPROVED
+$orden = Get-Content experiments/plan/schedule.json -Raw | ConvertFrom-Json
+$orden.id
 ```
 
-El último comando debe devolver BLOCKED con código 2 y remote_requested falso. No habilita acceso remoto. BQSKit admite niveles 1, 2 y 3 solo con Qiskit y por defecto usa 0. La comprobación integrada D1 usó 1. Los niveles restantes constan en la evaluación anterior. La salida bruta se conserva y se convierte a base portátil antes del control. Sus procesos locales de cálculo no son agentes.
+2. Para cada ejecución selecciona el siguiente ID del listado. El primero es B1-S1-A. No automatices la secuencia completa. El juez rechaza la ausencia de congelación, las variaciones de huella y el orden incorrecto.
 
-Para preparar carpetas y orden contrabalanceado sin ejecutar el piloto, usa `& $py -IB src/prepare.py work/plan1 --host codex`. La alternativa `--host claude` prepara Claude Code en un proyecto separado. Las guías se copian solo en C bajo .agents/skills o .claude/skills según cliente. A recibe prompt directo. Evita skills de usuario o heredadas y desactiva memoria entre sesiones. No mezcles clientes o motores en un par. El supervisor incluido está circunscrito a D1. La preparación de S1/S2/M1/M2 no inicia sesiones ni emite resultados. 
+```powershell
+$id = Read-Host 'Siguiente ID aprobado'
+& $py -IB experiments/study.py run $id (Join-Path $intercambio $id) $modelo
+```
 
-## 4. Qué revisar
+3. El participante repite el bloque del cliente sustituyendo D2 por ese ID y usando la nueva carpeta. El reloj incluye las esperas del buzón. Si la CLI falla, se puede alcanzar TIMEOUT. Documenta manualmente toda indisponibilidad y sepárala de fallos de método. No repitas flujos sin registrar incidentes. Comprueba el recibo del juez y su PIN externo. La clave pública de pin.json es una copia operativa, no un anclaje suficiente si alguien controla el directorio.
+4. Genera los CSV descriptivos con `& $py -IB experiments/analyze.py results/analysis`. En experiments/templates hay encabezados sin observaciones. El análisis exige resultados firmados. Conserva cada par incompleto como tal. No interpretes valores ND como cero.
 
-- [Informe y límites](EVIDENCIA.md), [constitución](CONSTITUTION.md) y [esquemas](schemas/).
-- [Encargo D1](evidence/D1/candidate/request.md), [especificación](evidence/D1/sealed/spec.yaml), [primera fuente](evidence/D1/sealed/plan-1.json), [diagnóstico](evidence/D1/sealed/diagnosis.json), [cambio](evidence/D1/sealed/repair.json) y [traza](evidence/D1/sealed/trace.json).
-- [Evidencia agregada](evidence/verified.json), [mutantes y regresiones](evidence/tests/summary.json), [aislamiento](evidence/D1/sealed/isolation.json), [recibo firmado](evidence/D1/sealed/receipt.json) y [antecedentes intactos](provenance/QSpecKit_Motores.zip).
-- [Dependencias](locks/), [adaptaciones y licencias](src/original/upstream.json). El árbol original de QBugLM incluye la licencia Apache 2.0 y el de QPipe incluye MIT. Los cambios locales se describen en EVIDENCIA.md.
+## Git
+
+El historial se conserva en el repositorio local. Para consultar su estado usa `git status`, `git log --oneline --graph --all` y `git remote -v`. Solo cuando decidas publicar y hayas revisado la confidencialidad de los archivos históricos, podrás usar `git remote add origin URL_DEL_REPOSITORIO` y `git push -u origin main`. No se ejecutaron estos dos comandos.
