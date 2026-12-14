@@ -1,6 +1,6 @@
 """Run as participant only. Point to a fresh exchange directory with no access to the study repository."""
 from pathlib import Path
-import sys,os,subprocess,json,time,shutil
+import hashlib,sys,os,subprocess,json,time,shutil
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from usage import parse
 def call(cx,args,cwd,timeout,body=None):
@@ -24,7 +24,8 @@ def main():
         schema='find' if action=='diagnose' else action
         prompt=(folder/'PROMPT.md').read_text('utf8')+' Return ONLY one JSON object conforming to '+schema+'.schema.json. '+json.dumps(p)
         if p['skill']:prompt+=' Use $'+p['skill']+'. Read its SKILL.md.'
-        args=['exec']+(['resume'] if thread else ['--sandbox','read-only'])+['--skip-git-repo-check','--json','-m',p['model'],'-c','forced_login_method="chatgpt"','-c','model_provider="openai"','-c','features.memories=false','-c','model_reasoning_effort="medium"']
+        args=['exec']+(['resume'] if thread else ['--sandbox','read-only'])+['--ignore-user-config','--skip-git-repo-check','--json','-m',p['model'],'-c','forced_login_method="chatgpt"','-c','model_provider="openai"','-c','features.memories=false','-c','model_reasoning_effort="medium"']
+        resumed=bool(thread)
         if thread:args.append(thread)
         r=call(cx,args+['-'],folder,max(1,p['remaining_s']),prompt.encode())
         events=[json.loads(l) for l in r.stdout.splitlines() if l.strip().startswith(b'{')]
@@ -33,7 +34,11 @@ def main():
         if ids:thread=ids[-1]
         answers=[e['item']['text'] for e in events if e.get('type')=='item.completed' and e.get('item',{}).get('type')=='agent_message']
         if r.returncode or not answers or not thread:raise SystemExit('Codex blocked')
-        row=dict(seq=n,answer=answers[-1],usage=parse(events),model=p['model'])
+        commands=[e['item'].get('command','') for e in events if e.get('type')=='item.completed' and e.get('item',{}).get('type')=='command_execution' and e['item'].get('exit_code')==0]
+        meta=dict(thread_hash=hashlib.sha256(thread.encode()).hexdigest(),resumed=resumed,
+                  reported_model=next((e['model'] for e in events if isinstance(e.get('model'),str)),None),
+                  guide_command=any(p['skill'] in c and 'SKILL.md' in c for c in commands) if p['skill'] else None)
+        row=dict(seq=n,meta=meta,answer=answers[-1],usage=parse(events),model=p['model'])
         tmp=folder/f'a{n}.part'
         tmp.write_text(json.dumps(row),'utf8')
         tmp.rename(folder/f'a{n}.json')

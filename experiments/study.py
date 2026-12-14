@@ -39,6 +39,14 @@ def relay(directory,usage):
         check(path.resolve().parent==directory and not path.is_symlink() and path.stat().st_size<90000,'invalid reply')
         data=read(path)
         check(data['seq']==n and data['model']==s.a.model and type(data['answer'])==str,'response')
+        meta=data.get('meta')
+        if meta is not None:
+            check(isinstance(meta,dict) and set(meta)=={'thread_hash','resumed','reported_model','guide_command'},'metadata')
+            check(meta['resumed']==(n>1) and meta['reported_model'] in (None,s.a.model),'session or model mismatch')
+            if n==1:s.thread_hash=meta['thread_hash']
+            check(s.thread_hash==meta['thread_hash'],'thread changed')
+            s.record(f'client-{n}.json',meta)
+        elif s.a.mode.startswith('CLI'):raise RuntimeError('missing client evidence')
         u=data.get('usage',{})
         keys=['input_tokens','output_tokens','cached_input_tokens','reasoning_output_tokens']
         row={k:u.get(k) if type(u.get(k))==int and u[k]>=0 else None for k in keys}
