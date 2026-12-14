@@ -28,6 +28,8 @@ def validate():
 def relay(directory,usage):
     def exchange(s,msg):
         n=msg['seq']
+        # Reserve the request before waiting. A timeout cannot leave a partial total.
+        usage.append(dict(seq=n,action=msg['action'],attempt=msg['attempt'],raw=None))
         packet=dict(msg,model=s.a.model)
         tmp=directory/f'q{n}.tmp'
         dump(tmp,packet)
@@ -47,11 +49,8 @@ def relay(directory,usage):
             check(s.thread_hash==meta['thread_hash'],'thread changed')
             s.record(f'client-{n}.json',meta)
         elif s.a.mode.startswith('CLI'):raise RuntimeError('missing client evidence')
-        u=data.get('usage',{})
-        keys=['input_tokens','output_tokens','cached_input_tokens','reasoning_output_tokens']
-        row={k:u.get(k) if type(u.get(k))==int and u[k]>=0 else None for k in keys}
-        row['total']=sum(row[k] for k in keys[:2]) if None not in [row[k] for k in keys[:2]] else None
-        usage.append(row)
+        usage[-1].update(thread_hash=(meta or {}).get('thread_hash'),
+                         resumed=(meta or {}).get('resumed'),raw=data.get('usage'))
         return data['answer'].encode()
     return exchange
 def run(id,directory,model):
