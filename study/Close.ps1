@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidatePattern('^P[0-9a-f]{8}-(8|16|24)-[BM]-[AC]$')][string]$Name)
+param([Parameter(Mandatory=$true)][ValidatePattern('^(P[0-9a-f]{8}|S[0-9a-f]{8}-B[123])-(8|12|16|20|24)-[BM]-[AC]$')][string]$Name)
 $ErrorActionPreference='Stop'
 $dir=Join-Path 'C:\QSpecExchange\mail' $Name
 if (!(Test-Path -LiteralPath "$dir\done" -PathType Leaf)){throw 'missing closure'}

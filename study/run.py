@@ -21,7 +21,7 @@ def audit(out):
             and data['thread']==usage['turns'][0]['thread_hash'],'usage mismatch')
     return data
 
-def dispatch(out,name,d,arm,prior,seen,fp):
+def dispatch(out,name,d,arm,prior,seen,fp,official=None):
     box=s.EX/'mail'/name
     nonce=secrets.token_hex(16)
     reply=box.parent/('ack-'+nonce+'.json')
@@ -39,7 +39,7 @@ def dispatch(out,name,d,arm,prior,seen,fp):
             time.sleep(.25)
         raise TimeoutError(state)
     s.check(not box.exists() and box.resolve()==box,'old box')
-    s.atomic(s.EX/'client/pilot.json',dict(name=name,nonce=nonce))
+    s.atomic(s.EX/'client'/('blocks.json' if official else 'pilot.json'),dict(name=name,nonce=nonce,expires=time.time()+600))
     print('Waiting',name,flush=True)
     wait('READY',600)
     out.mkdir()
@@ -60,7 +60,7 @@ def dispatch(out,name,d,arm,prior,seen,fp):
                 finally:subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(HERE/'Close.ps1'),name],check=True)
                 wait('DENIED',60)
         s.check(fingerprint()==fp,'code changed')
-        seal(out,v,dict(evidence,name=name,arm=arm,model=s.MODEL,protocol=fp,acl='DENIED',summative=False))
+        seal(out,v,dict(evidence,name=name,arm=arm,model=s.MODEL,protocol=official or fp,acl='DENIED',summative=bool(official)))
     except BaseException as exc:
         s.atomic(out/'incident.json',dict(error=type(exc).__name__,reason=str(exc)[:240]))
         raise
@@ -105,15 +105,24 @@ def export(base,seen):
             w.writerow(['name','model','qaoa','budget','clarification','trace','reproduction','validation','change','evidence'])
             for r in rows:w.writerow([r['name']]+['']*9)
 
+def review_rows(base,expected):
+    path=base/'review.csv'
+    with path.open(encoding='utf-8-sig',newline='') as stream:
+        rows=list(csv.DictReader(stream))
+    s.check(len(rows)==len(expected) and {r['name'] for r in rows}==set(expected),'review ids')
+    return rows
+
 def main():
     if sys.argv[1:]==['review']:
-        for base in BASE.glob('P????????'):
+        for base in [*BASE.glob('P????????'),ROOT/'private/study-final']:
             path=base/'review.csv'
             if not path.exists():continue
-            with path.open(encoding='utf-8-sig',newline='') as stream:
-                rows=list(csv.DictReader(stream))
-            s.check(len(rows)==12 and {r['name'] for r in rows}=={p.name for p in base.glob('P*') if p.is_dir()},'review ids')
+            official=base.name=='study-final'
+            names=[p.name for p in base.glob('S*' if official else 'P*') if p.is_dir()]
+            s.check(len(names)==(60 if official else 12),'review count')
+            rows=review_rows(base,names)
             for r in rows:
+                if official and (base/r['name']/'blocked.json').exists():continue
                 audit(base/r['name'])
                 if not r['evidence'].strip():
                     print(r['name'],'PENDING')

@@ -48,4 +48,6 @@ def prepare():
     print(digest,counts,len(plan),'sessions, dry run only')
     for n,k in cases.items():print(n,k['rules'],k['missing'],k['conflict'])
 
+    return digest,data
+
 if __name__=='__main__':prepare()

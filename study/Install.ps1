@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 if ($env:USERNAME -ne 'Geral') {throw 'Use Geral'}
 & "$PSScriptRoot\..\kit\Deploy.ps1"
 $dir='C:\QSpecExchange\client'
-foreach ($name in 'listener.py','bridge.py','Start.ps1'){
+foreach ($name in 'listener.py','blocks.py','bridge.py','Start.ps1'){
     $src=Join-Path $PSScriptRoot $name
     $dest=Join-Path $dir $name
     if (!(Test-Path -LiteralPath $dest)) {[IO.File]::Copy($src,$dest,$false)}
