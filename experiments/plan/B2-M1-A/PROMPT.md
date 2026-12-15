@@ -1,0 +1,1 @@
+Resuelve request.md de acuerdo con data.json y profile.yaml. Sigue el turno actual y su esquema. Entrega directamente submit con tu propio modelo matemático.

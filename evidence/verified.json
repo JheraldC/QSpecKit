@@ -1,0 +1,157 @@
+{
+  "BQ": [
+    {
+      "failures": [
+        "V2",
+        "V3",
+        "V5"
+      ],
+      "fidelity_min": 0.3036667174866465,
+      "metrics": {
+        "depth": 17,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 1,
+      "provider": "qiskit-local+bq-L1",
+      "shots": 6144,
+      "status": "FAIL",
+      "strategy": "matching-L0",
+      "tvd_max": 0.2576683171594289
+    },
+    {
+      "failures": [],
+      "fidelity_min": 1.0000000000000027,
+      "metrics": {
+        "depth": 17,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 0,
+      "provider": "qiskit-local+bq-L1",
+      "shots": 6144,
+      "status": "PASS",
+      "strategy": "matching-L0",
+      "tvd_max": 2.3502792594054522e-15
+    }
+  ],
+  "CQ": {
+    "status": "BLOCKED"
+  },
+  "D1": [
+    {
+      "failures": [
+        "V2",
+        "V3",
+        "V5"
+      ],
+      "fidelity_min": 0.3036667174866444,
+      "metrics": {
+        "depth": 17,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 1,
+      "provider": "qiskit-local",
+      "shots": 6144,
+      "status": "FAIL",
+      "strategy": "matching-L0",
+      "tvd_max": 0.25766831715942734
+    },
+    {
+      "failures": [],
+      "fidelity_min": 0.9999999999999991,
+      "metrics": {
+        "depth": 17,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 0,
+      "provider": "qiskit-local",
+      "shots": 6144,
+      "status": "PASS",
+      "strategy": "matching-L0",
+      "tvd_max": 5.113097445441639e-16
+    }
+  ],
+  "QR": [
+    {
+      "failures": [
+        "V2",
+        "V3",
+        "V5"
+      ],
+      "fidelity_min": 0.3036667174866442,
+      "metrics": {
+        "depth": 23,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 1,
+      "provider": "qrisp-0.6.3",
+      "shots": 6144,
+      "status": "FAIL",
+      "strategy": "qr",
+      "tvd_max": 0.2576683171594279
+    },
+    {
+      "failures": [],
+      "fidelity_min": 0.9999999999999993,
+      "metrics": {
+        "depth": 23,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 0,
+      "provider": "qrisp-0.6.3",
+      "shots": 6144,
+      "status": "PASS",
+      "strategy": "qr",
+      "tvd_max": 2.577365404432541e-15
+    }
+  ],
+  "Replay": [
+    {
+      "failures": [
+        "V2",
+        "V3",
+        "V5"
+      ],
+      "fidelity_min": 0.3036667174866444,
+      "metrics": {
+        "depth": 17,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 1,
+      "provider": "qiskit-local",
+      "shots": 6144,
+      "status": "FAIL",
+      "strategy": "matching-L0",
+      "tvd_max": 0.25766831715942734
+    },
+    {
+      "failures": [],
+      "fidelity_min": 0.9999999999999991,
+      "metrics": {
+        "depth": 17,
+        "gates": 50,
+        "two": 12,
+        "width": 4
+      },
+      "point": 0,
+      "provider": "qiskit-local",
+      "shots": 6144,
+      "status": "PASS",
+      "strategy": "matching-L0",
+      "tvd_max": 5.113097445441639e-16
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "$defs": {
+    "Qubo": {
+      "additionalProperties": false,
+      "properties": {
+        "constant": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Constant"
+        },
+        "ids": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Ids",
+          "type": "array"
+        },
+        "linear": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Linear",
+          "type": "array"
+        },
+        "quadratic": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "maxItems": 6,
+          "title": "Quadratic",
+          "type": "array"
+        },
+        "schema": {
+          "const": "qubo-v1",
+          "title": "Schema",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "ids",
+        "constant",
+        "linear",
+        "quadratic"
+      ],
+      "title": "Qubo",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "needs": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Needs",
+          "type": "array"
+        },
+        "output": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Output",
+          "type": "string"
+        },
+        "rules": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "test": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Test",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "needs",
+        "rules",
+        "output",
+        "test"
+      ],
+      "title": "Task",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "plan",
+      "title": "Action",
+      "type": "string"
+    },
+    "critical": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Critical",
+      "type": "array"
+    },
+    "model": {
+      "$ref": "#/$defs/Qubo"
+    },
+    "review": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Review",
+      "type": "string"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "title": "Tasks",
+      "type": "array"
+    },
+    "terms": {
+      "additionalProperties": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Terms",
+      "type": "object"
+    }
+  },
+  "required": [
+    "action",
+    "terms",
+    "tasks",
+    "review",
+    "critical",
+    "model"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

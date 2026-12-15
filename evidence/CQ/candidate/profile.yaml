@@ -1,0 +1,49 @@
+{
+  "R0": {
+    "width": 6
+  },
+  "R1": {
+    "depth": 80,
+    "two": 40,
+    "width": 4
+  },
+  "attempts": 2,
+  "basis": [
+    "rz",
+    "sx",
+    "x",
+    "cx"
+  ],
+  "bq": 0,
+  "compile_s": 90,
+  "engine": "classiq",
+  "fidelity_min": 0.99999999,
+  "level": 1,
+  "points": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.07,
+      -0.23
+    ],
+    [
+      0.13,
+      0.31
+    ],
+    [
+      0.21,
+      -0.41
+    ]
+  ],
+  "seconds": 480,
+  "seed": 17,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "shots": 512,
+  "tvd_max": 1e-06
+}

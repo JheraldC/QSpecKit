@@ -1,0 +1,56 @@
+{
+  "PT08": {
+    "mutants": {
+      "bell_overuse_misuse_gate_duplication_0.qasm": "2e7dc20967a53222fd089a70ba5b9956886e1294c170e375af62ccabf651df3d",
+      "bell_overuse_misuse_gate_duplication_1.qasm": "e6b2be1f37cf7b13f2e0ad2e17c03110a9ae725c3af2d0927ddb06ffe89f81d5",
+      "bell_semantic_deviation_gate_removal_0.qasm": "79d9252640b7443e6f2104d43c9d85927214cdb4bbd19d3d72fac46419e1211a",
+      "bell_semantic_deviation_gate_removal_1.qasm": "c44be3b3dcd12a62e138ddef383b86de620ad443c1143fb0068586c885d0f4a5"
+    },
+    "normalized": "b3c3cd98c29d260040dd2407f90b88e7040192a077843d9ff9f680c2f7ff0773",
+    "original": "180fa07221af19641bb1dcd6b0552992551b9d500b76f61b2e1e57af10ea70a7",
+    "registered": [
+      "gate_duplication",
+      "gate_insert",
+      "gate_removal",
+      "gate_replacement",
+      "measurement_gate_delete",
+      "measurement_gate_insert",
+      "parameter_change",
+      "qubit_index_error",
+      "syntax_regression"
+    ]
+  },
+  "PT11": "not rerun",
+  "annotation": [
+    "285cd21ff2f9eb7519915428e2654e4a3232fb87fe40c20b101ab9f40da96a4e",
+    "8ca0b29e3bd9019849d7563087c98afd7726e72ca2b10af1ee98ae8189046c18"
+  ],
+  "prompt_keys": [
+    [
+      "cot",
+      "react",
+      "structured"
+    ],
+    [
+      "cot",
+      "react",
+      "structured"
+    ],
+    [
+      "cot",
+      "react",
+      "structured"
+    ],
+    [
+      "cot",
+      "react",
+      "structured"
+    ]
+  ],
+  "upstream_import": {
+    "code": 1,
+    "error": [
+      "NameError: name 'MutationManifest' is not defined"
+    ]
+  }
+}

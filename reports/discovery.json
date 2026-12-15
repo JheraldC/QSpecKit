@@ -1,0 +1,1 @@
+[{"name": "quantum-converge", "enabled": true, "scope": "repo"}, {"name": "quantum-plan", "enabled": true, "scope": "repo"}, {"name": "quantum-specify", "enabled": true, "scope": "repo"}, {"name": "quantum-synthesize", "enabled": true, "scope": "repo"}]

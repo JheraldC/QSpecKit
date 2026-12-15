@@ -1,0 +1,155 @@
+[
+  {
+    "R0": true,
+    "R1": true,
+    "eligible": true,
+    "files": [
+      {
+        "beta": 0.0,
+        "file": "qr/p0.qasm",
+        "gamma": 0.0,
+        "logical_to_wire": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "norm": {
+          "depth": 3,
+          "gates": 12,
+          "ops": {
+            "rz": 8,
+            "sx": 4
+          },
+          "two": 0,
+          "width": 4
+        },
+        "raw": {
+          "depth": 18,
+          "gates": 30,
+          "ops": {
+            "cx": 12,
+            "h": 4,
+            "rx": 4,
+            "rz": 10
+          },
+          "two": 12,
+          "width": 4
+        },
+        "sha256": "fa5d1f7749220e545ab03a1593beaee50259ec036c4a6a86a3fc172a4dbf7564"
+      },
+      {
+        "beta": -0.23,
+        "file": "qr/p1.qasm",
+        "gamma": 0.07,
+        "logical_to_wire": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "norm": {
+          "depth": 23,
+          "gates": 50,
+          "ops": {
+            "cx": 12,
+            "rz": 26,
+            "sx": 12
+          },
+          "two": 12,
+          "width": 4
+        },
+        "raw": {
+          "depth": 18,
+          "gates": 30,
+          "ops": {
+            "cx": 12,
+            "h": 4,
+            "rx": 4,
+            "rz": 10
+          },
+          "two": 12,
+          "width": 4
+        },
+        "sha256": "c43070f9fa8f61f9f2520546834240d1bbc8455405105c035f2de6f35ef8da89"
+      },
+      {
+        "beta": 0.31,
+        "file": "qr/p2.qasm",
+        "gamma": 0.13,
+        "logical_to_wire": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "norm": {
+          "depth": 23,
+          "gates": 50,
+          "ops": {
+            "cx": 12,
+            "rz": 26,
+            "sx": 12
+          },
+          "two": 12,
+          "width": 4
+        },
+        "raw": {
+          "depth": 18,
+          "gates": 30,
+          "ops": {
+            "cx": 12,
+            "h": 4,
+            "rx": 4,
+            "rz": 10
+          },
+          "two": 12,
+          "width": 4
+        },
+        "sha256": "29aa9f98dd5103555a924f3a614193cd23b4c27d89de039f6bb18a0517cdd38a"
+      },
+      {
+        "beta": -0.41,
+        "file": "qr/p3.qasm",
+        "gamma": 0.21,
+        "logical_to_wire": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "norm": {
+          "depth": 23,
+          "gates": 50,
+          "ops": {
+            "cx": 12,
+            "rz": 26,
+            "sx": 12
+          },
+          "two": 12,
+          "width": 4
+        },
+        "raw": {
+          "depth": 18,
+          "gates": 30,
+          "ops": {
+            "cx": 12,
+            "h": 4,
+            "rx": 4,
+            "rz": 10
+          },
+          "two": 12,
+          "width": 4
+        },
+        "sha256": "69593a2e264a45ffba0196a3b3e0b3bf8b3103aba9de9c2175266b8f309a3a3c"
+      }
+    ],
+    "id": "qr",
+    "worst": {
+      "depth": 23,
+      "gates": 50,
+      "two": 12,
+      "width": 4
+    }
+  }
+]

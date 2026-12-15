@@ -3,7 +3,7 @@
 Ejecutar desde la raíz con el entorno de instalación o el entorno 3.12 del laboratorio.
 
 ~~~powershell
-python -IB adaptive/qaoa.py examples/input.json
+.\qspec.ps1 adaptive .\examples\input.json
 ~~~
 
 El archivo contiene las decisiones ya formalizadas. El texto por sí solo no es una entrada del optimizador. Se minimiza un vector de costes aditivos con reglas count, must, requires, mutex o cover. Sin count solo se evalúa X. Con count se añade XY con una semilla de cardinalidad fija, mejorada por intercambios que reducen violaciones sin consultar el óptimo. No hay garantía de hallar una semilla que satisfaga todas las reglas. La fase usa Ising diagonal y capas de mezcla con ángulos compartidos. El mezclador XY usa pares vecinos alternos. No se usan variables auxiliares.

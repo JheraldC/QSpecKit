@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "Qubo": {
+      "additionalProperties": false,
+      "properties": {
+        "constant": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Constant"
+        },
+        "ids": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Ids",
+          "type": "array"
+        },
+        "linear": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Linear",
+          "type": "array"
+        },
+        "quadratic": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "maxItems": 6,
+          "title": "Quadratic",
+          "type": "array"
+        },
+        "schema": {
+          "const": "qubo-v1",
+          "title": "Schema",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "ids",
+        "constant",
+        "linear",
+        "quadratic"
+      ],
+      "title": "Qubo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "submit",
+      "title": "Action",
+      "type": "string"
+    },
+    "model": {
+      "$ref": "#/$defs/Qubo"
+    }
+  },
+  "required": [
+    "action",
+    "model"
+  ],
+  "title": "Submit",
+  "type": "object"
+}

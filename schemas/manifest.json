@@ -1,0 +1,173 @@
+{
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": true,
+      "properties": {
+        "eligible": {
+          "title": "Eligible",
+          "type": "boolean"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/Export"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Files",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "worst": {
+          "$ref": "#/$defs/Metric"
+        }
+      },
+      "required": [
+        "id",
+        "worst",
+        "files",
+        "eligible"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Export": {
+      "additionalProperties": true,
+      "properties": {
+        "beta": {
+          "title": "Beta",
+          "type": "number"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "gamma": {
+          "title": "Gamma",
+          "type": "number"
+        },
+        "logical_to_wire": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Logical To Wire",
+          "type": "array"
+        },
+        "norm": {
+          "$ref": "#/$defs/Metric"
+        },
+        "raw": {
+          "$ref": "#/$defs/Metric"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256",
+        "gamma",
+        "beta",
+        "logical_to_wire",
+        "norm",
+        "raw"
+      ],
+      "title": "Export",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": true,
+      "properties": {
+        "depth": {
+          "title": "Depth",
+          "type": "integer"
+        },
+        "gates": {
+          "title": "Gates",
+          "type": "integer"
+        },
+        "two": {
+          "title": "Two",
+          "type": "integer"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "depth",
+        "two",
+        "gates"
+      ],
+      "title": "Metric",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "candidates": {
+      "title": "Candidates",
+      "type": "integer"
+    },
+    "caps": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Caps",
+      "type": "object"
+    },
+    "model_hash": {
+      "title": "Model Hash",
+      "type": "string"
+    },
+    "provider": {
+      "title": "Provider",
+      "type": "string"
+    },
+    "schema": {
+      "const": "kernel-v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "search_hash": {
+      "title": "Search Hash",
+      "type": "string"
+    },
+    "selected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Candidate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "SELECTED",
+        "NO_CANDIDATE"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "model_hash",
+    "search_hash",
+    "selected",
+    "provider",
+    "candidates",
+    "caps",
+    "status"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

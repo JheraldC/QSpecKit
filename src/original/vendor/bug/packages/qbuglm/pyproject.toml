@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qbuglm"
+version = "0.1.0"
+description = "An Agentic Benchmarking Framework for LLM-based Quantum Software Debugging"
+readme = "../../README.md"
+requires-python = ">=3.14"
+authors = [
+    { name = "QBugLM Contributors" }
+]
+license = "Apache-2.0"
+license-files = ["../../LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Testing",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "qiskit>=2.3.0",
+    "typer>=0.15.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+qbuglm = "qbuglm.cli:main"
