@@ -23,11 +23,24 @@ def one(folder,cx,official=True):
         ensure(not any((folder/f).exists() for f in ('.agents','CONSTITUTION.md','AGENTS.md')),'guides in A')
     subprocess.run(['git','-C',str(folder),'init','-q'],check=True)
     mx.check_cli(cx,folder)
+    verified=[]
     def invoke(*args,**kwargs):
         r=c.invoke(*args,**kwargs)
         if r.returncode:
             buf=(r.stderr+r.stdout).lower()
             raise SystemExit('QUOTA' if any(x in buf for x in (b'quota',b'usage limit',b'429',b'rate_limit')) else 'CLI_ERROR')
+        if args[1][0]=='exec':
+            events=[json.loads(l) for l in r.stdout.splitlines() if l.startswith(b'{')]
+            tid=next(e['thread_id'] for e in events if e.get('type')=='thread.started')
+            digest=c.hashlib.sha256(tid.encode()).hexdigest()
+            count=c.context(c.rollout(digest),True)
+            ensure(count==len(verified)+1 and (not verified or verified[-1]==digest),'session continuity')
+            verified.append(digest)
+            # Record only the effective model from the verified rollout. No local paths or credentials.
+            ensure(all(e.get('model') in (None,c.MODEL) for e in events),'conflicting CLI model')
+            start=next(e for e in events if e.get('type')=='thread.started')
+            start['model']=c.MODEL
+            r.stdout=b'\n'.join(json.dumps(e).encode() for e in events)
         return r
     mx.client.call=invoke
     sys.argv=[sys.argv[0],str(folder),cx]

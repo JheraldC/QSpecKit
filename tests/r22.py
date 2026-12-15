@@ -98,8 +98,11 @@ class Test(unittest.TestCase):
                                     text=json.dumps(read(BASE/'private/replay/answer-3.json')))),
                                 dict(type='turn.completed',usage=dict(input_tokens=12,output_tokens=5))]
                         return SimpleNamespace(stdout='\n'.join(map(json.dumps,events)).encode(),returncode=0)
-                    with patch.object(worker.mx.client,'call',fake),patch.object(sys,'argv',['client',str(box),'fixture']):
-                        worker.mx.client.main()
+                    with (patch.object(worker.mx.client,'call'),patch.object(sys,'argv',list(sys.argv)),
+                          patch.object(worker.mx,'check_cli'),patch.object(worker.c,'invoke',fake),
+                          patch.object(worker.c,'rollout',return_value='fixture'),
+                          patch.object(worker.c,'context',return_value=1)):
+                        worker.one(box,'fixture')
                     worker.signal(nonce,'CLOSED')
                 except BaseException as e:
                     errors.append(e)

@@ -144,7 +144,7 @@ class Relay:
         meta=data.get('meta',{})
         h=meta.get('thread_hash')
         if not (data.get('seq')==n and data.get('model')==MODEL and
-                meta.get('reported_model') in (None,MODEL) and meta.get('resumed') is (n>1) and
+                meta.get('reported_model')==MODEL and meta.get('resumed') is (n>1) and
                 isinstance(h,str) and len(h)==64 and h not in self.seen and
                 (n==1 or self.thread==h) and isinstance(data.get('answer'),str)):
             raise RuntimeError('invalid transport, thread or model')

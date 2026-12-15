@@ -67,13 +67,18 @@ def audit(fp):
         check(summary(u['turns'])==u,'tokens')
         ids={r.get('thread_hash') for r in u['turns']}-{None}
         check(len(ids)<=1 and seen.isdisjoint(ids),'session reuse')
+        for t in u['turns']:
+            if t.get('thread_hash'):
+                meta=read(d/f"client-{t['seq']}.json")
+                check(meta['reported_model']==MODEL and meta['thread_hash']==t['thread_hash'],'client metadata')
         seen.update(ids)
         trace=read(d/'trace.json')
         repair=any(e['event']=='REPAIR' for e in trace)
         v=d/'try1/verdict.json'
         initial=read(v)['status'] if v.exists() else ('FAIL' if repair or any(e['event']=='REJECT' for e in trace) else status)
         gap=read(d/rec['last'])['gap'] if status=='PASS' else None
-        rows.append(dict(id=name,initial=initial,final=status,repair=int(repair),gap=gap,
+        rows.append(dict(id=name,initial=initial,final=status,repair=int(repair),
+                        recovered=int(status=='PASS') if repair else None,gap=gap,
                         seconds=round(rec['elapsed'],3),tokens=u['total'],incident=(p/'incident.json').exists()))
     if rows:
         with (ROOT22/'flows.csv').open('w',newline='',encoding='utf-8-sig') as f:
@@ -176,7 +181,11 @@ def batch(data,fp,op):
     try:
         while len(rows)<16 and gate():
             deployed()
-            if not exchange_one(ORDER[len(rows)],data,fp,seen,rows):break
+            try:
+                if not exchange_one(ORDER[len(rows)],data,fp,seen,rows):break
+            except Exception as e:
+                state(done=len(rows),current=ORDER[len(rows)],participant='STOP',incident=str(e)[:240])
+                raise
             rows=monitor(fp)
             if rows[-1]['incident']:break
             rows,seen=audit(fp)
