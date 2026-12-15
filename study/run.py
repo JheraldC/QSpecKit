@@ -130,12 +130,29 @@ def main():
         for base in BASE.glob('P????????'):
             if base.is_dir():export(base,seen)
         return
-    s.check(sys.argv[1:]==['pilot'] and os.getenv('USERNAME','').lower()=='geral','prepare | audit | pilot (Geral only)')
+    single=sys.argv[1:]==['maintenance24']
+    s.check((single or sys.argv[1:]==['pilot']) and os.getenv('USERNAME','').lower()=='geral','prepare | audit | maintenance24 | pilot (Geral only)')
     s.deployed()
     for f in PUBLIC:s.check((s.EX/'client'/f).read_bytes()==(HERE/f).read_bytes(),'participant version')
     with s.lock():
         fp=fingerprint()
         seen=set()
+        if single:
+            original=BASE/'Pf3de3b4b'/'Pf3de3b4b-24-B-C'
+            receipt=audit(original)
+            s.check(receipt['final']=='PASS' and receipt['arm']=='C','base delivery')
+            prior=s.read(original/'delivery.json')
+            d=case(24,True)
+            s.check(s.hashobj(d)==s.hashobj(s.read(original/'case.json')),'case changed')
+            base=BASE/('P'+secrets.token_hex(4))
+            base.mkdir()
+            label=base.name+'-24-M-C'
+            s.atomic(base/'manifest.json',dict(protocol=fp,origin=original.name,source_hash=receipt['artifacts']['delivery.json'],
+                     profile=PROFILE,schedule=[label],summative=False))
+            dispatch(base/label,label,d,'C',prior,{receipt['thread']},fp)
+            export(base,set())
+            print('Maintenance check complete.',base)
+            return
         base=BASE/('P'+secrets.token_hex(4))
         base.mkdir(parents=True)
         s.atomic(base/'manifest.json',dict(protocol=fp,profile=PROFILE,source=bench.url(KEY),sha=bench.DIGEST[KEY],
