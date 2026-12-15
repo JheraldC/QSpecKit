@@ -33,6 +33,35 @@ def rollout(digest):
     return candidates[0]
 
 
+def verify_profile(payload):
+    profile=payload.get("permission_profile") or {}
+    fs=profile.get("file_system") or {}
+    ensure(profile.get("type")=="managed" and fs.get("type")=="restricted"
+           and profile.get("network")=="restricted" and payload.get("approval_policy")=="never",
+           "STOP: profile mismatch")
+    home=Path.home()/".codex"
+    denied=False
+    for entry in fs.get("entries",[]):
+        target=entry.get("path") or {}
+        access=entry.get("access")
+        ensure(access in ("read","deny"),"STOP: unexpected filesystem permission")
+        if target.get("type")=="special":
+            ensure(target.get("value")=={"kind":"root"} and access=="read","STOP: unexpected special grant")
+            continue
+        # CLI 0.174.0 stores literal paths under path.path, special roots under path.value.
+        raw=target.get("path",target.get("value"))
+        ensure(target.get("type")=="path" and isinstance(raw,str),"STOP: unknown path encoding")
+        path=Path(raw.removeprefix("\\\\?\\"))
+        ensure(path.is_absolute() and ".." not in path.parts,"STOP: invalid permission path")
+        if access=="deny":
+            denied |= path==home
+        elif path.is_relative_to(home):
+            ensure(path.parent==home/"tmp"/"arg0-windows" and
+                   re.fullmatch(r"codex-arg0[A-Za-z0-9_-]+",path.name),
+                   "STOP: unexpected read exception inside .codex")
+    ensure(denied,"STOP: missing .codex deny in effective turn_context")
+
+
 def context(path, protected=False):
     models=set()
     count=0
@@ -41,14 +70,7 @@ def context(path, protected=False):
             event=json.loads(line)
             if event.get("type")=="turn_context":
                 if protected:
-                    payload=event["payload"]
-                    profile=payload.get("permission_profile") or {}
-                    entries=profile.get("file_system",{}).get("entries",[])
-                    paths=[str(e.get("path",{}).get("value","")) for e in entries if e.get("access")=="deny"]
-                    ensure(any(Path(v.removeprefix("\\\\?\\"))==Path.home()/".codex" for v in paths),
-                           "STOP: missing .codex deny in effective turn_context")
-                    ensure(profile.get("network")=="restricted" and payload.get("approval_policy")=="never"
-                           and not any(e.get("access")=="write" for e in entries),"Profile mismatch")
+                    verify_profile(event["payload"])
                 models.add(event["payload"].get("model"))
                 count+=1
     ensure(models=={MODEL}, "Unverified or unexpected model")

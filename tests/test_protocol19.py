@@ -5,7 +5,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import protocol19 as p
-import client20 as c
+import client21 as c
 
 
 class Tests(unittest.TestCase):
@@ -40,6 +40,30 @@ class Tests(unittest.TestCase):
             file.write_text(line(p.MODEL)+line("wrong"))
             with self.assertRaises(SystemExit):
                 c.context(file)
+
+    def test_d11_windows_context(self):
+        home=Path(r"C:\Users\QSpecParticipante")
+        def literal(s, access="read"):
+            return dict(path=dict(type="path",path=str(home/".codex"/s)),access=access)
+        entries=[dict(path=dict(type="special",value=dict(kind="root")),access="read"),
+                 literal("","deny"),literal("tmp/arg0-windows/codex-arg0Qc2yc7")]
+        payload=dict(model=p.MODEL,approval_policy="never",sandbox_policy=dict(type="read-only"),
+                     permission_profile=dict(type="managed",network="restricted",
+                     file_system=dict(type="restricted",entries=entries)))
+        with tempfile.TemporaryDirectory() as temp, patch.object(Path,"home",return_value=home):
+            log=Path(temp)/"contexts.jsonl"
+            line=json.dumps(dict(type="turn_context",payload=payload))+"\n"
+            log.write_text(line*2,encoding="utf8")
+            self.assertEqual(c.context(log,True),2)
+            for extra in (literal("sessions"),literal("sessions/file.jsonl"),literal("auth.json"),
+                          literal("tmp","write"),literal(""),literal("tmp/arg0-windows/other")):
+                entries.append(extra)
+                with self.assertRaises(SystemExit):
+                    c.verify_profile(payload)
+                entries.pop()
+            entries.pop(1)
+            with self.assertRaises(SystemExit):
+                c.verify_profile(payload)
 
     def test_profile(self):
         for extra in (["--sandbox","read-only"], ["resume",*c.ensure_flags,"thread"]):
