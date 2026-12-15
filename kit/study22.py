@@ -129,7 +129,7 @@ def exchange_one(name,data,fp,seen,previous):
     atomic(CMD,dict(name=label,nonce=nonce))
     wait_for(ack,'READY',300)
     if not gate():return False
-    check(ack()=='READY','lost participant')
+    check(ack()=='READY' and time.time()-reply.stat().st_mtime<15,'lost participant')
     relay=Relay(mail,seen,notify,lambda:ack() in ('INCIDENT','QUOTA'))
     a=options(folder,case(name.split('-')[1]),name[-1],'SUMMATIVE',relay)
     a.approved=True
@@ -139,10 +139,12 @@ def exchange_one(name,data,fp,seen,previous):
     a.expected=data['files'][name]['public']
     a.mail=mail
     a.usage=relay.usage
+    check(mail.resolve()==mail and not mail.exists(),'mail scope')
     shutil.copytree(PLAN/name/'input',mail)
     try:
         status=execute(a)
     finally:
+        check(mail.resolve()==mail and not mail.is_junction(),'mail changed')
         (mail/'done').touch(exist_ok=False)
         try:wait_for(ack,'CLOSED',35)
         except Exception as e:
@@ -150,7 +152,7 @@ def exchange_one(name,data,fp,seen,previous):
         finally:
             subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(HERE/'close.ps1'),label],check=True)
             (folder/'closed').touch(exist_ok=False)
-    if status in ('BLOCKED','TIMEOUT','TAMPER') or relay.usage()['total'] is None:
+    if status in ('BLOCKED','TIMEOUT','TAMPER') or relay.usage()['total'] is None or (folder/'sealed/failure.json').exists():
         atomic(folder/'incident.json',dict(reason=status,participant=ack()))
     return True
 

@@ -45,7 +45,8 @@ def serve(cx):
     import msvcrt
     with (Path.home()/'qspec-r22.lock').open('a+b') as lock:
         msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-        prev=None
+        prior=json.loads(COMMAND.read_bytes()) if COMMAND.exists() else {}
+        prev=prior.get('nonce') if prior.get('name')=='END' else None
         print('LISTENING R22',flush=True)
         while True:
             time.sleep(.4)
@@ -59,12 +60,14 @@ def serve(cx):
             ensure(re.fullmatch('R22-'+c.NAME,name),'id')
             box=MAIL/name
             try:
+                if box.exists() and (MAIL/('ack-'+nonce+'.json')).exists():
+                    continue
                 ensure(not box.exists(),'old mailbox')
                 c.preflight(cx)
                 signal(nonce,'READY')
-                limit=time.monotonic()+180
                 while not (box/'q1.json').exists():
-                    ensure(time.monotonic()<limit and COMMAND.exists() and json.loads(COMMAND.read_bytes())['nonce']==nonce,'expired')
+                    if not COMMAND.exists() or json.loads(COMMAND.read_bytes())['nonce']!=nonce:return
+                    if time.time()-(MAIL/('ack-'+nonce+'.json')).stat().st_mtime>5:signal(nonce,'READY')
                     time.sleep(.15)
                 signal(nonce,'ACTIVE')
                 r=subprocess.run([sys.executable,'-IB',__file__,'child',name,cx],timeout=510,capture_output=True)
@@ -80,6 +83,8 @@ def serve(cx):
 
 if __name__=='__main__':
     if sys.argv[1]=='child':
+        import ctypes
+        ensure(not ctypes.windll.shell32.IsUserAnAdmin(),'Standard token required')
         name,cx=sys.argv[2:]
         ensure(re.fullmatch('R22-'+c.NAME,name) and os.getenv('USERNAME','').lower()=='qspecparticipante','identity')
         one(MAIL/name,cx)
