@@ -19,3 +19,11 @@ node_modules/
 private/
 results/
 freeze.json
+
+*.zip
+*.pfx
+*.p12
+*.sqlite-wal
+*.sqlite-shm
+.codex/
+.secrets/
