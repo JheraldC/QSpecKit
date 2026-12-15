@@ -1,0 +1,18 @@
+---
+name: quantum-converge
+description: Diagnostica el informe de la búsqueda adaptativa y comprueba la entrega híbrida en P4.
+---
+
+# P4 · Convergencia
+
+El motor ya refinó los parámetros mediante mediciones. No repitas la búsqueda para escoger una corrida más favorable.
+
+Revisa report.json. Compara el consumo con budgets, las restricciones originales con selected_ids y los recursos del circuito final con el perfil. Distingue semilla clásica y muestras de validación. Verifica la huella de kernel.qasm y conserva counts, source.json y model.json. Las cadenas del simulador se invierten para obtener el orden lógico.
+
+- FEASIBLE acredita una selección observada. La optimalidad necesita evidencia independiente.
+- NO_FEASIBLE_SAMPLE indica que faltaron muestras válidas. No declares el problema inviable.
+- RESOURCE_LIMIT indica agotamiento de los candidatos ensayados bajo los límites.
+- TIME_LIMIT obliga a detenerse. No reinicies el reloj.
+- Ante una discrepancia de P2 documenta el defecto, evidencia, regla afectada y regresión. Solo corrige la fuente si el perfil aún autoriza reparación y queda presupuesto. Nunca edites el QASM.
+
+Entrega un resumen verificable y deja el veredicto experimental al evaluador externo.

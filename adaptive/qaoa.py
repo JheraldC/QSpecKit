@@ -224,10 +224,16 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('input',type=Path)
+    ap.add_argument('--plan',type=Path)
     for name,default in dict(shots=8192,trials=8,max_p=3,seconds=240,seed=17,width=24,depth=2000,two=2500).items():
         ap.add_argument('--'+name.replace('_','-'),type=int,default=default)
     kw=vars(ap.parse_args())
     d=json.loads(kw.pop('input').read_text(encoding='utf-8-sig'))
+    plan=kw.pop('plan')
+    if plan:
+        m=json.loads(plan.read_text(encoding='utf-8-sig'))['model']
+        check('model' not in d or d['model']==m,'conflicting sources')
+        d['model']=m
     caps={k:kw.pop(k) for k in ('width','depth','two')}
     out=BASE/'work'/('adaptive-'+secrets.token_hex(6))
     r=search(d,out,caps=caps,**kw)
