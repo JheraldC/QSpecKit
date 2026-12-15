@@ -70,6 +70,21 @@ class Tests(unittest.TestCase):
         src['rules'] += [['cover',1,2],['must',1],['must',2]]
         self.assertIsNone(qaoa.branch_seed(src,4,17)[0])
 
+    def test_partial(self):
+        src=control(case(8,True),False)['source']
+        original=copy.deepcopy(src)
+        with self.assertRaises(ValueError):edit_source(src,{'source':{}})
+        with self.assertRaises(ValueError):edit_source(src,{'patch':{'replace_rules':[[0,['count',9],['count',1]]]}})
+        new=edit_source(src,{'patch':{'add_rules':[['mutex',0,1]],'cost_edits':[[0,.1]]}})
+        self.assertEqual(src,original)
+        self.assertEqual(new['rules'][:-1],src['rules'])
+        self.assertEqual(new['cost'][0],.1)
+        m=expand(new,new['ids'])
+        m['linear'][0]+=4e-10
+        qaoa.verify_plan(dict(new,model=m),2)
+        m['linear'][0]+=.001
+        with self.assertRaises(ValueError):qaoa.verify_plan(dict(new,model=m),2)
+
     def test_design(self):
         self.assertEqual([len(schedule(p)) for p in [True,False]],[6,30])
         for pilot in [True,False]:
@@ -115,9 +130,13 @@ class Tests(unittest.TestCase):
                             report=s.read(box/'report.json')
                             self.assertEqual(sum(sum(s.read(p).values()) for p in box.glob('counts-*.json')),report['used'])
                         obj=dict(message='control',documentation='control',python='fixture only',spec={'rules':[]},synthesize=True)
-                        if 'qubo-v1' in prompt or 'Mismo formato de P2' in prompt:
-                            obj.update(copy.deepcopy(item))
-                            if not (box/'first-plan.json').exists():obj['model']['constant']+=1
+                        if 'quantum-plan' in prompt:
+                            if 'edit-base.json' in prompt:
+                                old=s.read(box/'edit-base.json')
+                                obj['patch']={'add_rules':item['source']['rules'][len(old['rules']):]}
+                            else:obj['source']=item['source']
+                        if 'quantum-synthesize' in prompt and not (box/'first-plan.json').exists():
+                            obj.update(synthesize=False,checks='fixture decline')
                         return dict(model=s.MODEL,thread_hash=s.sha(name.encode()),raw=dict(input_tokens=100*seq,output_tokens=10*seq),
                                     reads=re.findall('quantum-([a-z]+)/SKILL.md',prompt),text=json.dumps(obj))
                     e,prior=flow(d,arm,prior,box,out,fake,seen)
