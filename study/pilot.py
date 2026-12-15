@@ -19,7 +19,7 @@ def put(box,name,value):
     path=box/name
     s.check(path.parent.resolve()==box and not path.exists(),'unsafe write')
     if isinstance(value,str):
-        with path.open('x',encoding='utf8') as f:f.write(value)
+        with path.open('x',encoding='utf8',newline='') as f:f.write(value)
     else:s.atomic(path,value)
 
 def stage(box,d,arm,prior):
@@ -61,6 +61,11 @@ def build(d,changed,arm,submission,box,relay,path,remaining):
             obj=relay(dict(build=True,timeout=240))
             s.atomic(path/'wire.json',obj)
             if 'error' in obj:return dict(status='BUILD_ERROR',detail=str(obj['error'])[:400])
+            telemetry=obj.get('telemetry',{})
+            calls=telemetry.get('aer_calls',[])
+            observed=sum(c['circuits']*(c['shots'] or 0) for c in calls)
+            s.atomic(path/'budget.json',dict(telemetry,observed_shots=observed,
+                     review_required=True,over_observed_limit=observed>PROFILE['shots_per_attempt']))
             s.check(obj['width']==len(d['ids']),'wrong width')
             q=decode(obj['gates'],obj['width'])
         else:
@@ -73,6 +78,18 @@ def build(d,changed,arm,submission,box,relay,path,remaining):
             # Trusted adaptive engine receives participant input only.
             report=qaoa.search(args,path/'engine',seconds=min(remaining,PROFILE['engine_seconds']),
                               shots=PROFILE['shots_per_attempt'],trials=PROFILE['trials'],max_p=PROFILE['max_p'],caps=LIMITS)
+            final=report['final']
+            if final and final['strategy']=='BLOCK':
+                block=report['branches'][final['branch']]
+                c=src['cost']
+                start_value=sum(i*j for i,j in zip(c,block['seed']))
+                # Only after circuit selection. Never forwarded to the agent.
+                floor=start_value+sum(min(0,c[j]-c[i]) for i,j in block['pairs'])
+                s.atomic(path/'classical-control.json',dict(seed_cost=start_value,block_min=floor,
+                         support_bound=2**len(block['pairs']),sampled=final['objective']))
+            s.atomic(path/'budget.json',dict(cpu_seconds=report['cpu_seconds'],elapsed=report['elapsed'],
+                     observed_shots=report['used'],candidates=sum(not t['final'] for t in report['trials']),
+                     grid_evaluations=sum(b['grid'] for b in report['branches']),review_required=True))
             if report['status']=='TIME_LIMIT':return dict(status='TIME_LIMIT')
             kernel=path/'engine/kernel.qasm'
             if not kernel.exists():return dict(status=report['status'])
@@ -101,9 +118,13 @@ def flow(d,arm,prior,box,out,relay,seen):
         if t<=0:raise TimeoutError('wall clock')
         return t
     def ask(phase,prompt,skill=None):
+        if skill=='quantum-plan':
+            prompt+=' Verifica propagacion de reglas y documenta dependencias en el campo rationale. Conserva el QUBO completo antes de restringir el espacio.'
         if skill:
             prompt=('Lee CONSTITUTION.md y .agents/skills/'+skill+'/SKILL.md con Get-Content y aplica esa guía. '
                     'El supervisor guarda archivos y ejecuta el motor. El contrato del turno prevalece.\n'+prompt)
+        if rows:
+            prompt+=' Reutiliza el contexto anterior. Lee solo archivos nuevos o necesarios y evita volcar histogramas completos.'
         msg=dict(prompt=prompt,timeout=left())
         a=relay(msg)
         h=a['thread_hash']
@@ -141,9 +162,9 @@ def flow(d,arm,prior,box,out,relay,seen):
     for i in range(2):
         suffix='' if i==0 else 'Corrección única. Repara la fuente según este diagnóstico: '+json.dumps(feedback,ensure_ascii=False)
         if arm=='A':
-            sub=ask('direct',pre+'\n'+DIRECT+suffix)
+            sub=ask('direct',('' if i else pre)+'\n'+DIRECT+suffix)
         else:
-            sub=ask('P2',PLAN+suffix,SKILLS[1])
+            sub=ask('P2',(PLAN if not i else 'Mismo formato de P2. ')+suffix,SKILLS[1])
             put(box,'plan.json',dict(model=sub.get('model')))
             put(box,'source.json',sub.get('source',{}))
             go=ask('P3','Revisa la fuente y el plan. Para pedir síntesis responde {"synthesize":true,"checks":"comprobaciones"}.',SKILLS[2])
@@ -153,9 +174,11 @@ def flow(d,arm,prior,box,out,relay,seen):
         left()
         feedback={k:v for k,v in result.items() if k not in ('gap','value','selected','bits')}
         if arm=='C':
+            for hist in sorted((path/'engine').glob('counts-*.json')):
+                put(box,hist.name,s.read(hist))
             for f in ('report.json','kernel.qasm','model.json'):
                 source=path/'engine'/f
-                if source.exists():put(box,f,source.read_text())
+                if source.exists():put(box,f,source.read_text(encoding='utf8'))
             review=ask('P4','Revisa lo disponible y este diagnóstico '+json.dumps(feedback)+
                 '. Devuelve {"documentation":"reproducción y trazabilidad","diagnosis":"análisis y acción"}.',SKILLS[3])
             sub=dict(sub,**{k:review.get(k) for k in ('documentation','diagnosis')})
@@ -163,6 +186,8 @@ def flow(d,arm,prior,box,out,relay,seen):
         s.atomic(path/'submission.json',sub)
         s.atomic(path/'evaluation.json',result)
         if result['status'] in ('PASS','TIME_LIMIT','NO_FEASIBLE_SAMPLE') or i:break
+        for hist in box.glob('counts-*.json'):
+            hist.rename(box/('first-'+hist.name))
         for f in ('plan.json','source.json','report.json','kernel.qasm','model.json','submission.py'):
             target=box/f
             if target.exists():target.rename(box/('first-'+f))

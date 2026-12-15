@@ -106,6 +106,24 @@ def export(base,seen):
             for r in rows:w.writerow([r['name']]+['']*9)
 
 def main():
+    if sys.argv[1:]==['review']:
+        for base in BASE.glob('P????????'):
+            path=base/'review.csv'
+            if not path.exists():continue
+            with path.open(encoding='utf-8-sig',newline='') as stream:
+                rows=list(csv.DictReader(stream))
+            s.check(len(rows)==12 and {r['name'] for r in rows}=={p.name for p in base.glob('P*') if p.is_dir()},'review ids')
+            for r in rows:
+                audit(base/r['name'])
+                if not r['evidence'].strip():
+                    print(r['name'],'PENDING')
+                    continue
+                keys=['trace','reproduction','validation','change' if '-M-' in r['name'] else 'clarification']
+                marks=[r[k] for k in keys]
+                s.check(all(v in ('0','1','2','NA') for v in marks),'review mark')
+                s.check(all(r[k] in ('yes','no','unknown') for k in ('model','qaoa','budget')),'technical review')
+                print(r['name'],dict(zip(keys,marks)),sum(int(v) for v in marks if v!='NA'),'/',2*sum(v!='NA' for v in marks))
+        return
     if sys.argv[1:]==['prepare']:return calendar()
     if sys.argv[1:]==['audit']:
         seen=set()

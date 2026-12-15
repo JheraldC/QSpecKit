@@ -1,5 +1,17 @@
 # Piloto interno independiente
 
+## Revisión posterior al piloto P9e796c70
+
+El siguiente arranque desde Geral actualizará el puente únicamente si coincide con la versión anterior conocida y conserva la ACL. En QSpecParticipante, con el entorno ya instalado, iniciar el oyente desde PowerShell con `py -3.12 -IB C:\QSpecExchange\client\listener.py`. No se necesita ejecutar Start.ps1 de nuevo.
+
+BLOCK propaga restricciones y busca la primera semilla válida con un máximo de 256 nodos por rama. Prueba hasta tres ramas y 24 combinaciones de ángulos por rama útil mediante expectativas analíticas. Solo admite intercambios disjuntos válidos individualmente y por pares. Basta comprobar pares porque cada regla local afecta a una o dos variables y los intercambios conservan cardinalidad. Quedan disponibles X e XY. Las restricciones pueden dejar soluciones fuera de cada rama. Agotar la búsqueda no prueba inviabilidad.
+
+En private/adaptive-pilot/offline-52b454b6 se ejecutaron diez controles de ingeniería con entradas públicas formalizadas por código. Todos alcanzaron el mínimo a tolerancia 1e-9 con 4096 muestras válidas por verificación. Las ramas elegidas tenían de dos a cinco pares, de modo que exploraban como máximo 4 a 32 cadenas. Elegir independientemente la opción más barata de cada par igualó los diez mínimos. El control se calcula al final, fuera del motor. No hay evidencia de ventaja cuántica. Los casos se usaron para desarrollo y no son una evaluación nueva del agente.
+
+El registro budget.json separa CPU y tiempo de construcción. En A las llamadas observadas a Aer son una cota informativa, sin cobertura de simuladores propios, comandos exploratorios o subprocesos. En C se registran evaluaciones analíticas por separado. No asumir equivalencia de trabajo clásico. Los histogramas de desarrollo se entregan a P4, nunca los conteos independientes.
+
+El subcomando `study/run.py review` valida los recibos y resume la rúbrica de review.csv sin alterar respuestas ni firmar calificaciones. Usar yes, no o unknown en model, qaoa y budget. Incluir evidencia para puntuar. Conservar NA en elementos no aplicables. Comparar los componentes y denominadores entre casos equivalentes.
+
 Desde la raíz del repositorio, con Geral, usar `..\poc312\.venv\Scripts\python.exe -IB study/check.py` para probar sin modelos. El comando equivalente con `study/scale_check.py` ejecuta simulación local de las seis variantes. `study/run.py prepare` crea plantillas vacías en `private/adaptive-pilot`. La huella identifica la configuración candidata. No congela el estudio.
 
 ## Ejecución con cuota de ChatGPT

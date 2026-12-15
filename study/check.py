@@ -50,6 +50,26 @@ class Tests(unittest.TestCase):
             result=evaluate(case(8,True),False,decode(encode(q)['gates'],8),Path(tmp))
             self.assertEqual((result['bits'],result['valid']),('10101010',4096))
 
+    def test_block_support(self):
+        from qiskit.quantum_info import Statevector
+        src=control(case(8,True),False)['source']
+        for seed in range(12):
+            x,nodes=qaoa.branch_seed(src,4,seed)
+            self.assertLessEqual(nodes,256)
+            pairs=qaoa.blocks(src,x)
+            self.assertTrue(pairs)
+            g,b=qaoa.angles(src,pairs)
+            q=qaoa.constrained(src,x,pairs,g,b,1)
+            probs=Statevector.from_instruction(q).probabilities()
+            for mask,p in enumerate(probs):
+                if p>1e-12:
+                    bits=[(mask>>i)&1 for i in range(8)]
+                    self.assertEqual(qaoa.score(src,bits)[0],0)
+            self.assertLessEqual(sum(p>1e-12 for p in probs),2**len(pairs))
+        self.assertEqual(qaoa.branch_seed(src,4,17,0),(None,0))
+        src['rules'] += [['cover',1,2],['must',1],['must',2]]
+        self.assertIsNone(qaoa.branch_seed(src,4,17)[0])
+
     def test_design(self):
         self.assertEqual([len(schedule(p)) for p in [True,False]],[6,30])
         for pilot in [True,False]:
@@ -91,8 +111,11 @@ class Tests(unittest.TestCase):
                             return encode(q)
                         seq+=1
                         prompt=msg['prompt']
+                        if 'quantum-converge' in prompt and (box/'report.json').exists():
+                            report=s.read(box/'report.json')
+                            self.assertEqual(sum(sum(s.read(p).values()) for p in box.glob('counts-*.json')),report['used'])
                         obj=dict(message='control',documentation='control',python='fixture only',spec={'rules':[]},synthesize=True)
-                        if 'qubo-v1' in prompt:
+                        if 'qubo-v1' in prompt or 'Mismo formato de P2' in prompt:
                             obj.update(copy.deepcopy(item))
                             if not (box/'first-plan.json').exists():obj['model']['constant']+=1
                         return dict(model=s.MODEL,thread_hash=s.sha(name.encode()),raw=dict(input_tokens=100*seq,output_tokens=10*seq),

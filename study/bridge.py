@@ -1,5 +1,18 @@
 """Public serialization boundary. Execute ONLY in the restricted participant sandbox."""
-import json,sys
+import json,sys,time
+
+def instrument():
+    # Observational only. Arbitrary Python may sample outside Aer.
+    from qiskit_aer import AerSimulator
+    original=AerSimulator.run
+    calls=[]
+    def counted(self,circuits,*args,**kw):
+        shots=kw.get('shots',self.options.shots)
+        calls.append(dict(circuits=len(circuits) if isinstance(circuits,list) else 1,
+                          shots=shots if type(shots)==int else None))
+        return original(self,circuits,*args,**kw)
+    AerSimulator.run=counted
+    return calls
 from pathlib import Path
 from qiskit import QuantumCircuit,transpile
 def encode(q):
@@ -20,12 +33,19 @@ if __name__=='__main__':
         q.cx(0,1)
         assert encode(q)['width']==2
         q.measure_all()
+        calls=instrument()
         assert sum(qiskit_aer.AerSimulator().run(q,shots=16).result().get_counts().values())==16
+        assert calls==[dict(circuits=1,shots=16)]
         print('OK')
     else:
         import os
         if os.environ.get('USERNAME','').lower()!='qspecparticipante':raise SystemExit(1)
+        calls=instrument()
+        start=time.monotonic()
+        cpu=time.process_time()
         scope={'__name__':'participant_solution'}
         exec(compile(Path('submission.py').read_text('utf8'),'submission.py','exec'),scope)
-        print(json.dumps(encode(scope['build'](json.loads(Path('data.json').read_bytes()))),allow_nan=False))
+        circuit=scope['build'](json.loads(Path('data.json').read_bytes()))
+        telemetry=dict(cpu_seconds=time.process_time()-cpu,elapsed=time.monotonic()-start,aer_calls=calls)
+        print(json.dumps(dict(encode(circuit),telemetry=telemetry),allow_nan=False))
 
