@@ -1,0 +1,1 @@
+{"requirement":"Selecciona dos pruebas de menor coste. No combines Alfa y Beta.","ids":["Alfa","Beta","Gamma","Delta"],"cost":[1,2,3,4],"rules":[["count",2],["mutex",0,1]],"penalty":11}
