@@ -5,6 +5,8 @@ description: Sintetiza el plan QUBO de P2 con el motor local adaptativo y límit
 
 # P3 · Síntesis
 
+Comprueba cardinalidad, índices y dependencias. BLOCK propaga reglas, busca una semilla factible y forma pares de intercambio independientes. Cada rama explora solo una parte del espacio factible. Si no hay pares aptos quedan las alternativas X y XY. Registra rama, semilla y búsqueda clásica.
+
 Lee la constitución, spec.yaml, plan.json y source.json. Si hay discrepancias vuelve a P2. Conserva el orden de ids y el signo de costes.
 
 Ejecuta una única búsqueda con el intérprete de Python 3.12 del entorno y los límites del perfil, por ejemplo

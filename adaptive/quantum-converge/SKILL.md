@@ -5,6 +5,8 @@ description: Diagnostica el informe de la búsqueda adaptativa y comprueba la en
 
 # P4 · Convergencia
 
+Comprueba counts-*.json mediante un resumen local. Contrasta frecuencias, restricciones, coste y mejor muestra del lote final con el informe. Para BLOCK compara con la semilla de la rama ganadora y registra cuántos pares varían. Separa trabajo clásico y simulación. En mantenimiento identifica la regla cambiada y la evidencia de regresión.
+
 El motor ya refinó los parámetros mediante mediciones. No repitas la búsqueda para escoger una corrida más favorable.
 
 Revisa report.json. Compara el consumo con budgets, las restricciones originales con selected_ids y los recursos del circuito final con el perfil. Distingue semilla clásica y muestras de validación. Verifica la huella de kernel.qasm y conserva counts, source.json y model.json. Las cadenas del simulador se invierten para obtener el orden lógico.

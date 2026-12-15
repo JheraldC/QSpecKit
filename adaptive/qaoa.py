@@ -125,7 +125,89 @@ def circuit(d,x,gamma,beta,layers,penalty):
         else:mix(q,beta)
     return normalize(q)
 
+def branch_seed(d,k,seed,budget=256):
+    """First feasible leaf only. Propagate implications, conflicts and cardinality."""
+    n=len(d['ids'])
+    rng=random.Random(seed)
+    noise=max(map(abs,d['cost']))*.3
+    order=sorted(range(n),key=lambda i:d['cost'][i]+rng.uniform(-noise,noise))
+    stack=[{}]
+    nodes=0
+    while stack and nodes<budget:
+        fixed=stack.pop()
+        nodes+=1
+        try:
+            def assign(i,value):
+                if fixed.setdefault(i,value)!=value:raise ValueError
+            while True:
+                size=len(fixed)
+                for kind,i,*tail in d['rules']:
+                    if kind=='count':continue
+                    if kind=='must':
+                        assign(i,1)
+                        continue
+                    j=tail[0]
+                    # The forbidden pair is 11, 10 or 00.
+                    a,b={'mutex':(1,1),'requires':(1,0),'cover':(0,0)}[kind]
+                    if fixed.get(i)==a:assign(j,1-b)
+                    if fixed.get(j)==b:assign(i,1-a)
+                need=k-sum(fixed.values())
+                free=n-len(fixed)
+                if not 0<=need<=free:raise ValueError
+                if need in (0,free):
+                    for i in order:
+                        if i not in fixed:assign(i,int(need>0))
+                if len(fixed)==size:break
+        except ValueError:continue
+        if len(fixed)==n:return [fixed[i] for i in range(n)],nodes
+        i=next(j for j in order if j not in fixed)
+        stack.extend([fixed|{i:0},fixed|{i:1}])
+    return None,nodes
+
+def blocks(d,x):
+    # Disjoint swaps preserve count. For unary/binary rules it suffices to
+    # check every single and pair of swaps against the unchanged seed.
+    def valid(moves):
+        y=x.copy()
+        for i,j in moves:y[i],y[j]=0,1
+        return not score(d,y)[0]
+    pairs=[]
+    used=set()
+    for i,j in sorted(itertools.product([i for i,b in enumerate(x) if b],
+                                        [j for j,b in enumerate(x) if not b]),
+                      key=lambda t:d['cost'][t[1]]-d['cost'][t[0]]):
+        if i in used or j in used:continue
+        if valid([(i,j)]) and all(valid([pair,(i,j)]) for pair in pairs):
+            pairs.append((i,j))
+            used.update([i,j])
+    return pairs
+
+def constrained(d,x,pairs,g,b,layers):
+    q=QuantumCircuit(len(x))
+    for i,bit in enumerate(x):
+        if bit:q.x(i)
+    for i,j in pairs:
+        q.rxx(math.pi/4,i,j)
+        q.ryy(math.pi/4,i,j)
+    for _ in range(layers):
+        for i,j in pairs:
+            for a in (i,j):q.rz(-g*d['cost'][a],a)
+            q.rxx(b,i,j)
+            q.ryy(b,i,j)
+    return normalize(q)
+
+def angles(d,pairs):
+    # Expected cost on each independent two-state block, single layer.
+    gaps=[d['cost'][j]-d['cost'][i] for i,j in pairs]
+    scale=max(map(abs,gaps)) or 1
+    def energy(t):
+        g,b=t
+        return sum(w*(1+math.cos(g*w)*math.sin(2*b))/2 for w in gaps)
+    return min(itertools.product([v/scale for v in (.25,.7,1.4,2.4,3.2,4.8)],
+                                 [-.65,-.32,.32,.65]),key=energy)
+
 def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
+    cpu_start=time.process_time()
     k,p=validate(d)
     original=verify_plan(d,p)
     check(128<=shots<=1000000 and 2<=trials<=64 and 1<=max_p<=6 and 0<seconds<=3600,'budget')
@@ -137,6 +219,7 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
     expired=lambda:time.monotonic()-started>=seconds
     sim=AerSimulator(method='statevector',max_memory_mb=2048,max_parallel_threads=6)
     x=seed_state(d,k,seed) if k is not None else None
+    branches=[]
     log=[]
     spent=0
     best=None
@@ -145,8 +228,12 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
     def sample(params,num,final=False):
         nonlocal spent
         xy,g,b,l,w=params
-        q=circuit(d,x if xy else None,g,b,l,w)
-        row=dict(strategy='XY' if xy else 'X',gamma=g,beta=b,p=l,penalty=w,
+        restricted=type(xy) is int
+        if restricted:
+            block=branches[xy]
+            q=constrained(d,block['seed'],block['pairs'],g,b,l)
+        else:q=circuit(d,x if xy else None,g,b,l,w)
+        row=dict(strategy='BLOCK' if restricted else 'XY' if xy else 'X',branch=xy if restricted else None,gamma=g,beta=b,p=l,penalty=w,
                  resources=metric(q),final=final,shots=0,seed=seed+len(log))
         log.append(row)
         if not fits(row['resources'],caps):
@@ -169,6 +256,7 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
             state=list(map(int,logical))
             if xy:check(sum(state)==k,'weight changed')
             loss,cost=score(d,state)
+            if restricted:check(loss==0,'block leakage')
             violations+=freq*loss
             if loss==0:
                 valid+=freq
@@ -180,14 +268,24 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
         save(f'counts-{len(log)}.json',counts)
         if final:
             (out/'kernel.qasm').write_bytes(source.encode())
-            save('model.json',qubo(d,w,xy))
+            save('model.json',dict(schema='restricted-linear',cost=d['cost'],**block) if restricted else qubo(d,w,xy))
         return row
     # Fixed total. Fresh final validation gets half, independently seeded.
     reserve=shots//2
     for i in range(trials):
         left=shots-reserve-spent
         if expired() or left<32:break
-        if i<2:
+        choice=None
+        if k is not None and i in (0,3,5):
+            state,nodes=branch_seed(d,k,seed+i)
+            moves=blocks(d,state) if state else []
+            branches.append(dict(seed=state,nodes=nodes,pairs=moves,grid=24 if moves else 0))
+            if moves:
+                g,b=angles(d,moves)
+                choice=(len(branches)-1,g,b,1,p)
+        if choice:params=choice
+        elif i==2 and branches and branches[0]['pairs']:params=(False,.08/p,-.25,1,p)
+        elif i<2:
             params=(i==1 and x is not None,.08/p,(-.25 if i==0 else -.17),1,p)
             if i==1 and x is None:params=(False,.24/p,-.4,1,p)
         elif best is None:break
@@ -200,7 +298,7 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
             else:
                 params=(xy,g*.6,b+.12,l,w)
         # Explore cheaply; increase sampling for promising regions or rare events.
-        target=512 if i<2 else 1024 if best and best[1][0]==xy else 512
+        target=512 if i<2 else 1024 if best and best[1][0] is params[0] else 512
         if i>=2 and best and best[0][0]:target=2048
         num=min(left,target,max(32,left-128*(trials-i-1)))
         r=sample(params,num)
@@ -211,11 +309,11 @@ def search(d,out,*,shots=8192,trials=8,max_p=3,seconds=240,seed=17,caps=None):
     result=None
     if best and not expired():result=sample(best[1],shots-spent,True)
     status='TIME_LIMIT' if expired() else result['status'] if result else 'RESOURCE_LIMIT'
-    report=dict(status=status,case=d.get('case_id'),elapsed=time.monotonic()-started,used=spent,
+    report=dict(cpu_seconds=time.process_time()-cpu_start,status=status,case=d.get('case_id'),elapsed=time.monotonic()-started,used=spent,
                 diagnosis=('Review sampling budget and constraints; infeasibility not proven' if status=='NO_FEASIBLE_SAMPLE'
                            else 'No tested circuit fits' if status=='RESOURCE_LIMIT' else status),
                 budgets=dict(shots=shots,trials=trials,max_p=max_p,seconds=seconds,caps=caps),
-                seed_state=x,seed_score=score(d,x) if x is not None else None,
+                branches=branches,seed_state=x,seed_score=score(d,x) if x is not None else None,
                 trials=log,final=result,selected_ids=[i for i,t in zip(d['ids'],result['bits']) if t=='1']
                 if status=='FEASIBLE' else [])
     save('report.json',report)
