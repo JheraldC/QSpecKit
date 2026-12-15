@@ -5,7 +5,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import protocol19 as p
-import client19 as c
+import client20 as c
 
 
 class Tests(unittest.TestCase):
@@ -35,9 +35,21 @@ class Tests(unittest.TestCase):
             line=lambda x:json.dumps(dict(type="turn_context",payload=dict(model=x)))+"\n"
             file.write_text(line(p.MODEL)*2)
             self.assertEqual(c.context(file),2)
+            with self.assertRaises(SystemExit):
+                c.context(file,True)
             file.write_text(line(p.MODEL)+line("wrong"))
             with self.assertRaises(SystemExit):
                 c.context(file)
+
+    def test_profile(self):
+        for extra in (["--sandbox","read-only"], ["resume",*c.ensure_flags,"thread"]):
+            with patch.object(c.mx,"original",return_value=SimpleNamespace(returncode=1)) as run:
+                c.invoke("cx",["exec",*extra,"-m",p.MODEL],Path.cwd(),1)
+                flags=run.call_args.args[1]
+                self.assertIn("default_permissions='qspec'",flags)
+                self.assertTrue(any("'~/.codex'='deny'" in k for k in flags))
+                self.assertNotIn("--sandbox",flags)
+                self.assertNotIn(c.ensure_flags[1],flags)
 
     def test_offline_pair(self):
         source=p.BASE/"evidence/D2/sealed"

@@ -9,10 +9,10 @@ from guard import check, read, dump, sha, hashobj, inspect_run
 
 MODEL = "gpt-6.2-sol"
 ROOT = Path(r"C:\QSpecExchange")
-CLIENT = ("tools/client19.py", "tools/client16.py", "experiments/client.py",
+CLIENT = ("tools/client20.py", "tools/client16.py", "experiments/client.py",
           "experiments/usage.py", "tests/permissions13.py")
 EXTRA = ("tools/protocol19.py", "tools/contracts18.py", "tools/fault17.py",
-         "tools/Install-Client19.ps1", "tools/Close-Mail19.ps1", *CLIENT)
+         "tools/Install-Client20.ps1", "tools/Close-Mail19.ps1", *CLIENT)
 IDS = [row["id"] for row in s.schedule]
 
 
@@ -37,10 +37,10 @@ def proposal():
             d = Path(tmp)/name
             s.stage(d, s.make(name.split("-")[1]), name[-1], "codex", s.settings("qiskit",0))
             check(tree(d) == tree(s.plan/name), "unexpected public content "+name)
-    return dict(version=19, model=MODEL, base=s.fingerprint(), order=IDS,
+    return dict(version=20, model=MODEL, base=s.fingerprint(), order=IDS,
                 files={k:sha((BASE/k).read_bytes()) for k in EXTRA},
                 cli="0.174.0", profile=s.settings("qiskit",0), effort="medium",
-                prefer_mxc=True, apps=False, plugins=False, sandbox="read-only")
+                prefer_mxc=True, apps=False, plugins=False, sandbox="qspec:read-only deny ~/.codex")
 
 
 def deployed():
@@ -50,7 +50,7 @@ def deployed():
 
 
 def approval(data):
-    return dict(version=19, model=MODEL, sha256=hashobj(data), approved=True)
+    return dict(version=data["version"], model=MODEL, sha256=hashobj(data), approved=True)
 
 
 def require_frozen(data):
