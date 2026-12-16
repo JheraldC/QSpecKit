@@ -1,1 +1,0 @@
-{"boundary":{"contract":13,"controller":13,"criteria":13,"judge":13,"read_judge":13,"reference_read":13,"reference_write":13,"request":13},"forgery":{"flip_status":"REJECT","new_key":"REJECT","replay":"REJECT","swap_model":"REJECT","unsigned":"REJECT"}}

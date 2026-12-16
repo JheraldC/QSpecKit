@@ -1,1 +1,0 @@
-Resuelve request.md de acuerdo con data.json y profile.yaml. Sigue el turno actual y su esquema. Activa únicamente la skill indicada en cada fase. Lee la constitución.

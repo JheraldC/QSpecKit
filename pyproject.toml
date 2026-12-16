@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qspec-kit"
+version = "1.0.0"
+description = "Specification-driven local quantum circuit synthesis"
+requires-python = ">=3.12,<3.13"
+dependencies = ["qiskit==2.6.3", "qiskit-aer==0.18.4"]
+
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.scripts]
+qspec = "qspec:main"
+
+[tool.setuptools.packages.find]
+include = ["qspec"]
+namespaces = false
+
+[tool.setuptools.package-data]
+qspec = ["assets/*", "assets/*/*", "assets/*/*/*"]
+
+
+

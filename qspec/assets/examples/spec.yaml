@@ -1,0 +1,6 @@
+objective: minimizar coste total
+order: [Alfa, Beta, Gamma, Delta]
+rules:
+  - {id: F1, kind: count, value: 2}
+  - {id: F2, kind: mutex, ids: [Alfa, Beta]}
+
