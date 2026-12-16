@@ -12,7 +12,7 @@ def stage(dest):
     for name in ('quantum-specify','quantum-plan','quantum-synthesize','quantum-converge'):
         folder=dest/'.agents'/'skills'/name
         folder.mkdir(parents=True)
-        source=BASE/('adaptive' if name in ('quantum-synthesize','quantum-converge') else 'skills')
+        source=BASE/'skills'
         shutil.copyfile(source/name/'SKILL.md',folder/'SKILL.md')
     (dest/'AGENTS.md').write_text("""Consulta CONSTITUTION.md. Usa quantum-specify, quantum-plan, quantum-synthesize y quantum-converge en ese orden.
 En este espacio local las entregas son archivos. Usa los requisitos y datos pÃºblicos del usuario. Si faltan decisiones necesarias, solicita aclaraciÃ³n.

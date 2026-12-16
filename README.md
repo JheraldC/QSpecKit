@@ -50,6 +50,23 @@ uvx --python 3.12 --from . qspec replay evidencia-proyecto
 
 Replay verifica la huella de OpenQASM, reproduce los conteos con la semilla registrada y vuelve a comprobar predicados, coste y recursos. Usa las mismas versiones de Qiskit y Aer para exigir igualdad del histograma.
 
+## Las cuatro skills
+
+Las cuatro instrucciones metodológicas se encuentran en [qspec/assets/skills](qspec/assets/skills).
+Cada carpeta lleva el nombre de la skill y contiene un archivo `SKILL.md` con el campo `name`
+correspondiente. Este formato permite el descubrimiento por los agentes.
+
+| Skill | Archivo |
+|---|---|
+| quantum-specify | [SKILL.md](qspec/assets/skills/quantum-specify/SKILL.md) |
+| quantum-plan | [SKILL.md](qspec/assets/skills/quantum-plan/SKILL.md) |
+| quantum-synthesize | [SKILL.md](qspec/assets/skills/quantum-synthesize/SKILL.md) |
+| quantum-converge | [SKILL.md](qspec/assets/skills/quantum-converge/SKILL.md) |
+
+El comando `qspec init` instala estas cuatro carpetas tanto en `.agents/skills/`
+(Codex) como en `.claude/skills/` (Claude Code). El directorio `adaptive/`
+contiene el motor de síntesis y el inicializador.
+
 ## Agentes
 
 Para que los comandos de las skills estén disponibles en el PATH del agente, instala la CLI persistentemente desde la carpeta extraída mediante `uv tool install --python 3.12 .`. Si uv indica que falta su directorio de ejecutables en el PATH, sigue las instrucciones que muestra antes de iniciar el agente. Abre Codex dentro de mi-proyecto. La inicialización instala AGENTS.md y .agents/skills. Pídele que aplique las cuatro skills al requerimiento y que muestre los archivos de cada fase. Para un problema nuevo, coloca request.md, data.json y profile.json en la raíz y deriva los artefactos de ese encargo.
