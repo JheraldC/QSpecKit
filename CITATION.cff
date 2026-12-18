@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si utiliza QSpecKit, cite el software e indique la versión usada."
 title: "QSpecKit"
 type: software
-version: "1.0.0"
+version: "1.0.1"
 authors:
   - family-names: "Cáceres Apaza"
     given-names: "Jherald Huren"

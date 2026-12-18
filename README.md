@@ -1,4 +1,4 @@
-# QSpecKit v1.0.0
+# QSpecKit v1.0.1
 
 QSpecKit guía el desarrollo de circuitos QAOA para problemas de selección binaria. Vincula un requerimiento con su modelo QUBO, sintetiza el circuito mediante Qiskit y comprueba las muestras con Aer. La inicialización desde una CLI y el uso de plantillas se inspiran en [GitHub Spec Kit](https://github.com/github/spec-kit).
 
@@ -20,10 +20,10 @@ uvx --python 3.12 --from . qspec replay evidencia-demo
 También puedes inicializar desde una copia publicada con etiqueta:
 
 ~~~powershell
-uvx --python 3.12 --from git+https://github.com/JheraldC/QSpecKit.git@v1.0.0 qspec init mi-proyecto
+uvx --python 3.12 --from git+https://github.com/JheraldC/QSpecKit.git@v1.0.1 qspec init mi-proyecto
 ~~~
 
-Omite @v1.0.0 para usar la rama predeterminada. Para reproducibilidad, fija la etiqueta.
+Omite @v1.0.1 para usar la rama predeterminada. Para reproducibilidad, fija la etiqueta.
 
 El directorio de proyecto y los directorios de salida deben ser nuevos. El primer ejemplo elige Alfa y Gamma, con coste 4. Verás 4096 muestras factibles, 4 qubits, profundidad 24 y 16 puertas de dos qubits en el equipo probado. La salida incluye kernel.qasm, los conteos, el informe del motor y validation.json. Para obtener la primera solución basta ejecutar el comando demo.
 

@@ -8,7 +8,7 @@ import shutil
 import sys
 
 ASSETS = Path(__file__).with_name("assets")
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 def initialize(path):

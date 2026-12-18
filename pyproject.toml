@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qspec-kit"
-version = "1.0.0"
+version = "1.0.1"
 description = "Specification-driven local quantum circuit synthesis"
 requires-python = ">=3.12,<3.13"
 dependencies = ["qiskit==2.6.3", "qiskit-aer==0.18.4"]
